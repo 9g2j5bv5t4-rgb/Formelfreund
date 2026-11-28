@@ -310,12 +310,16 @@ extension DocumentWorkspace {
     }
 
     /// Quelltext aufräumen (⌥⌘L, wie „Reformat Code“ in IntelliJ): einrücken, an `&`
-    /// ausrichten, Leerzeichen am Zeilenende und doppelte Leerzeilen entfernen.
+    /// ausrichten, zu lange eingerückte Zeilen passend umbrechen, Leerzeichen am
+    /// Zeilenende und doppelte Leerzeilen entfernen.
     /// Mit Auswahl nur die ausgewählten Zeilen. Am PDF ändert sich nichts.
     func formatSource() {
         guard let editor else { return }
         let hasSelection = !editor.selection.isEmpty
-        guard let edit = LaTeXFormatter.edit(in: editor.source, selection: editor.selection) else {
+        // Eingerückte Zeilen so umbrechen, dass sie in den Editor passen – sonst liefe
+        // der Rest am linken Rand weiter. Sehr schmale oder breite Editoren begrenzen.
+        let lineWidth = min(max(editor.visibleColumns - 1, 40), 120)
+        guard let edit = LaTeXFormatter.edit(in: editor.source, selection: editor.selection, lineWidth: lineWidth) else {
             show(Notice(hasSelection ? "Die Auswahl ist schon sauber formatiert" : "Der Quelltext ist schon sauber formatiert", symbol: "checkmark"))
             editor.focus()
             return

@@ -153,8 +153,10 @@ mit Overleaf und TeXShop kompatibel. Jeder Befehl steht auch in der Menüleiste.
 - **Vorlagen** (⇧⌘N): Übungsblatt, Mitschrift, Zusammenfassung,
   Versuchsprotokoll, Seminararbeit, Präsentation.
 - **Quelltext formatieren** (⌥⌘L): rückt Umgebungen ein, richtet Tabellen,
-  Matrizen und Rechnungen an den `&` aus, entfernt Leerzeichen am Zeilenende und
-  doppelte Leerzeilen. Am PDF ändert sich nichts; ⌘Z macht es rückgängig.
+  Matrizen und Rechnungen an den `&` aus, bricht zu lange eingerückte Zeilen so
+  um, dass sie bündig unter dem Text weiterlaufen (nach `\item` unter dessen
+  Text), und entfernt Leerzeichen am Zeilenende und doppelte Leerzeilen. Am PDF
+  ändert sich nichts; ⌘Z macht es rückgängig.
 - **Speichern** (⌘S) und PDF-Export bestätigen sich mit einer kurzen Meldung.
 - Fehlende Pakete (z. B. `xcolor` für Farben) ergänzt Lemma automatisch.
 

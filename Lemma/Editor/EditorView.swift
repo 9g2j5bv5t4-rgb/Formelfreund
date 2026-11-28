@@ -677,6 +677,15 @@ final class EditorCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDelega
         completion.showExplicitly()
     }
 
+    var visibleColumns: Int {
+        guard let container = textView.textContainer else { return 80 }
+        let font = SyntaxTheme.font(size: fontSize)
+        let characterWidth = (" " as NSString).size(withAttributes: [.font: font]).width
+        let usable = container.size.width - 2 * container.lineFragmentPadding
+        guard characterWidth > 0, usable > 0 else { return 80 }
+        return Int(usable / characterWidth)
+    }
+
     private func showInPDF(characterIndex: Int) {
         guard let lines = freshLineIndex() else { return }
         workspace.showInPDF(line: lines.line(at: characterIndex))

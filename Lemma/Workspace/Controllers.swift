@@ -43,6 +43,8 @@ protocol EditorControlling: AnyObject {
     func unfoldAll()
     /// Vorschlagsliste zeigen (wie esc im Editor).
     func showCompletions()
+    /// So viele Zeichen passen in eine Zeile des Editors, bevor er umbricht.
+    var visibleColumns: Int { get }
 }
 
 /// Was das Dokumentfenster von der PDF-Vorschau braucht.

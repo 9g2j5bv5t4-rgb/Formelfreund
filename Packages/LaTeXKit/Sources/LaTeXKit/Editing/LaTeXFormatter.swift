@@ -9,6 +9,10 @@ import Foundation
 /// - Richtet Tabellen, Matrizen, `cases` und mehrzeilige Rechnungen an den `&` aus.
 /// - Entfernt Leerzeichen am Zeilenende und doppelte Leerzeilen.
 /// - Setzt eine Leerzeile vor Überschriften, die direkt an Text anschliessen.
+/// - Mit `lineWidth`: Bricht eingerückte Zeilen, die länger sind, an Leerzeichen
+///   um. Die Folgezeilen stehen bündig unter dem Text (nach `\item` unter dessen
+///   Text) – statt dass der Editor sie am linken Rand weiterlaufen lässt. LaTeX
+///   behandelt einen Zeilenumbruch wie ein Leerzeichen, am PDF ändert sich nichts.
 ///
 /// Wörtliche Umgebungen (`verbatim`, `lstlisting` …) bleiben unberührt.
 /// Ist etwas ausgewählt, werden nur die ausgewählten Zeilen formatiert.
@@ -37,13 +41,15 @@ public enum LaTeXFormatter {
 
     /// Formatiert den ganzen Text (leere Auswahl) bzw. die Zeilen der Auswahl.
     /// `nil`, wenn schon alles sauber ist.
-    public static func edit<S: UTF16Source>(in text: S, selection: Range<Int>) -> TextEdit? {
+    /// - Parameter lineWidth: Höchstens so viele Zeichen pro Zeile (z. B. die Breite
+    ///   des Editors); `nil` bricht nichts um.
+    public static func edit<S: UTF16Source>(in text: S, selection: Range<Int>, lineWidth: Int? = nil) -> TextEdit? {
         let original = text.string(in: 0..<text.count)
         let oldLines = LineIndex(text)
         let selectedLines: ClosedRange<Int>? = selection.isEmpty
             ? nil
             : (oldLines.line(at: selection.lowerBound) - 1)...(oldLines.line(at: max(selection.lowerBound, selection.upperBound - 1)) - 1)
-        let result = format(original, lines: selectedLines)
+        let result = format(original, lines: selectedLines, lineWidth: lineWidth)
         guard result.text != original else { return nil }
 
         let old = Array(original.utf16)
@@ -62,8 +68,18 @@ public enum LaTeXFormatter {
             let column = oldLines.column(at: position)
             guard line < result.lines.count else { return new.count }
             let mapped = result.lines[line]
-            let newLineRange = newLines.range(ofLine: mapped.newLine + 1) ?? new.count..<new.count
-            let offset = max(0, column - mapped.oldIndent) + mapped.newIndent
+            // Position im Inhalt der alten Zeile – bei umgebrochenen Zeilen im passenden Stück.
+            let inContent = max(0, column - mapped.oldIndent)
+            var lineOffset = 0
+            var pieceStart = 0
+            var indent = mapped.newIndent
+            for (index, start) in mapped.breaks.enumerated() where inContent >= start {
+                lineOffset = index + 1
+                pieceStart = start
+                indent = mapped.continuationIndent
+            }
+            let newLineRange = newLines.range(ofLine: mapped.newLine + 1 + lineOffset) ?? new.count..<new.count
+            let offset = max(0, inContent - pieceStart) + indent
             return min(newLineRange.lowerBound + offset, newLineRange.upperBound)
         }
         let lower = map(selection.lowerBound)
@@ -78,6 +94,10 @@ public enum LaTeXFormatter {
         /// Einrückung vorher und nachher (Zeichen).
         public var oldIndent: Int
         public var newIndent: Int
+        /// Umgebrochene Zeile: Beginn jedes weiteren Stücks im (eingerückten) Inhalt, UTF-16.
+        public var breaks: [Int] = []
+        /// Einrückung der Folgezeilen.
+        public var continuationIndent = 0
     }
 
     public struct Result: Equatable, Sendable {
@@ -86,8 +106,9 @@ public enum LaTeXFormatter {
         public var lines: [LineMapping]
     }
 
-    /// Formatiert `text`; mit `lines` (0-basiert) nur diese Zeilen.
-    public static func format(_ text: String, lines selected: ClosedRange<Int>? = nil) -> Result {
+    /// Formatiert `text`; mit `lines` (0-basiert) nur diese Zeilen, mit `lineWidth`
+    /// werden zu lange eingerückte Zeilen umgebrochen.
+    public static func format(_ text: String, lines selected: ClosedRange<Int>? = nil, lineWidth: Int? = nil) -> Result {
         var lines = text.components(separatedBy: "\n")
         let endsWithNewline = text.hasSuffix("\n")
         if endsWithNewline { lines.removeLast() }
@@ -133,6 +154,22 @@ public enum LaTeXFormatter {
             }
 
             let indent = String(repeating: " ", count: info.level)
+            // Zu lange eingerückte Zeile: an Leerzeichen umbrechen, Folgezeilen bündig.
+            let continuation = info.level + (startsItem(content) ? itemIndent : 0)
+            if let lineWidth, info.level > 0, info.alignment == nil, aligned[index] == nil,
+               info.level + content.utf16.count > lineWidth,
+               let pieces = wrap(content, firstWidth: lineWidth - info.level, continuationWidth: lineWidth - continuation) {
+                let continuationPrefix = String(repeating: " ", count: continuation)
+                mappings.append(LineMapping(
+                    newLine: output.count, oldIndent: oldIndent, newIndent: indent.count,
+                    breaks: pieces.dropFirst().map(\.start), continuationIndent: continuation
+                ))
+                for (number, piece) in pieces.enumerated() {
+                    output.append((number == 0 ? indent : continuationPrefix) + piece.text + carriageReturn)
+                }
+                previousContent = pieces.last?.text ?? content
+                continue
+            }
             mappings.append(LineMapping(newLine: output.count, oldIndent: oldIndent, newIndent: indent.count))
             output.append(indent + content + carriageReturn)
             previousContent = content
@@ -445,6 +482,60 @@ public enum LaTeXFormatter {
         }
         cells.append(String(decoding: lastCell, as: UTF16.self).trimmingCharacters(in: .whitespaces))
         return Row(cells: cells, ending: ending, comment: comment)
+    }
+
+    // MARK: - Umbrechen
+
+    /// Teilt eine Zeile an Leerzeichen in Stücke, die in die Breite passen.
+    /// Lieber ausserhalb von Formeln umbrechen; nie in Kommentaren, `\verb` oder an
+    /// einem geschützten Leerzeichen `\ `. Ein einzelnes zu langes Wort bleibt ganz.
+    /// `nil`, wenn nichts umzubrechen ist.
+    static func wrap(_ content: String, firstWidth: Int, continuationWidth: Int) -> [(start: Int, text: String)]? {
+        guard firstWidth > 10, continuationWidth > 10,
+              !content.contains("\\verb"), !content.contains("\\lstinline") else { return nil }
+        let units = Array(content.utf16)
+        var candidates: [(index: Int, inMath: Bool)] = []
+        var inMath = false
+        var i = 0
+        while i < units.count {
+            let u = units[i]
+            if u == TeXChar.percent && !units.isEscaped(at: i) { return nil }
+            if u == TeXChar.dollar && !units.isEscaped(at: i) {
+                inMath.toggle()
+            } else if u == TeXChar.backslash && !units.isEscaped(at: i), i + 1 < units.count,
+                      units[i + 1] == TeXChar.parenOpen || units[i + 1] == TeXChar.parenClose {
+                inMath = units[i + 1] == TeXChar.parenOpen
+            } else if u == TeXChar.space, i > 0, units[i - 1] != TeXChar.space, !units.isEscaped(at: i) {
+                candidates.append((i, inMath))
+            }
+            i += 1
+        }
+
+        var pieces: [(start: Int, text: String)] = []
+        var start = 0
+        var width = firstWidth
+        while units.count - start > width {
+            let window = candidates.filter { $0.index > start && $0.index <= start + width }
+            // Ausserhalb einer Formel umbrechen, solange die Zeile dabei nicht zu kurz wird.
+            let outside = window.last { !$0.inMath && $0.index - start >= width / 2 }
+            guard let breakAt = outside?.index ?? window.last?.index
+                    ?? candidates.first(where: { $0.index > start + width })?.index else { break }
+            pieces.append((start, String(decoding: units[start..<breakAt], as: UTF16.self)))
+            var next = breakAt
+            while next < units.count, units[next] == TeXChar.space { next += 1 }
+            start = next
+            width = continuationWidth
+        }
+        if start < units.count {
+            pieces.append((start, String(decoding: units[start...], as: UTF16.self)))
+        }
+        return pieces.count > 1 ? pieces : nil
+    }
+
+    private static func startsItem(_ content: String) -> Bool {
+        guard content.hasPrefix("\\item") else { return false }
+        let rest = content.dropFirst(5)
+        return rest.first.map { $0 == " " || $0 == "[" } ?? false
     }
 
     // MARK: - Hilfen
