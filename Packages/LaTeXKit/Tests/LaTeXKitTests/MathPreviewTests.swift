@@ -58,8 +58,8 @@ struct MathPreviewTests {
 @Suite("Vorlagen")
 struct TemplateTests {
     @Test func everyTemplateIsACompleteDocument() {
-        #expect(DocumentTemplate.all.count == 7)
-        #expect(Set(DocumentTemplate.all.map(\.id)).count == 7)
+        #expect(DocumentTemplate.all.count == 10)
+        #expect(Set(DocumentTemplate.all.map(\.id)).count == 10)
         for template in DocumentTemplate.all {
             let text = template.text
             #expect(text.hasPrefix("\\documentclass"), "\(template.id)")

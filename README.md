@@ -150,8 +150,8 @@ mit Overleaf und TeXShop kompatibel. Jeder Befehl steht auch in der Menüleiste.
 - **Wortanzahl** unten rechts, bei einer Auswahl auch für die Auswahl.
 - **Bilder** in den Editor ziehen oder einsetzen (auch Bildschirmfotos): Lemma
   legt sie im Ordner „Bilder“ ab und fügt eine Abbildung mit Beschriftung ein.
-- **Vorlagen** (⇧⌘N): Übungsblatt, Mitschrift, Zusammenfassung,
-  Versuchsprotokoll, Seminararbeit, Präsentation.
+- **Vorlagen** (⇧⌘N): Übungsblatt, Mitschrift, Zusammenfassung, Lernplan,
+  Lernzettel, Wochenplan, Versuchsprotokoll, Seminararbeit, Präsentation.
 - **Quelltext formatieren** (⌥⌘L): rückt Umgebungen ein, richtet Tabellen,
   Matrizen und Rechnungen an den `&` aus, bricht zu lange eingerückte Zeilen so
   um, dass sie bündig unter dem Text weiterlaufen (nach `\item` unter dessen
