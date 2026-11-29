@@ -12,7 +12,10 @@ Datenstrukturen** und **Einführung in die Programmierung**.
 - **Fortschritt**: was zuletzt richtig war, pro Thema, und „Fehler wiederholen“.
 - Jede Runde mischt etwa ¼ leichte, ½ mittlere und ¼ schwere Fragen.
   Neue und zuletzt falsche Fragen kommen zuerst.
-- Der Fortschritt bleibt im Browser (localStorage) auf dem jeweiligen Gerät.
+- Fortschritt: Über den claude.ai-Link und angemeldet wird er im eigenen
+  Konto gespeichert (Artifact-Capability `db`, privater Pfad
+  `data/users/<id>/quiz`) und auf allen Geräten zusammengeführt. Ohne Konto
+  (z. B. die Datei lokal geöffnet) bleibt er nur im localStorage des Browsers.
 
 ## Aufbau
 

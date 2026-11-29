@@ -331,7 +331,10 @@ var QUIZ = (function () {
       { id: 'dm14', nr: '5.3', name: 'Struktur von Gruppen' },
       { id: 'dm15', nr: '5.4', name: 'RSA' },
       { id: 'dm16', nr: '5.5', name: 'Ringe und Körper' },
-      { id: 'dm17', nr: '5.6', name: 'Polynome über Körpern' }
+      { id: 'dm17', nr: '5.6', name: 'Polynome über Körpern' },
+      { id: 'dm18', nr: '5.7', name: 'Polynome als Funktionen' },
+      { id: 'dm19', nr: '5.8', name: 'Endliche Körper' },
+      { id: 'dm20', nr: '5.9', name: 'Fehlerkorrigierende Codes' }
     ],
     la: [
       { id: 'la1', nr: '1.1', name: 'Vektoren und Linearkombinationen' },
@@ -350,7 +353,10 @@ var QUIZ = (function () {
       { id: 'la14', nr: 'II 5.2', name: 'Projektionen' },
       { id: 'la15', nr: 'II 6.1', name: 'Kleinste Quadrate' },
       { id: 'la16', nr: 'II 6.2', name: 'Lösungsmengen, Zertifikate' },
-      { id: 'la17', nr: 'II 6.3', name: 'Pseudoinverse' }
+      { id: 'la17', nr: 'II 6.3', name: 'Pseudoinverse' },
+      { id: 'la18', nr: 'II 6.4', name: 'Orthonormalbasen, Gram-Schmidt' },
+      { id: 'la19', nr: 'II 7.1–7.2', name: 'Determinante, Permutationen' },
+      { id: 'la20', nr: 'II 7.3–7.4', name: 'Kofaktoren, Cramer' }
     ],
     ad: [
       { id: 'ad1', nr: '1.1–1.3', name: 'Pasture Break, Induktion, Starsuche' },
@@ -367,7 +373,9 @@ var QUIZ = (function () {
       { id: 'ad12', nr: '8', name: 'P vs. NP, LAT, Matrixketten' },
       { id: 'ad13', nr: '9', name: 'Graphen, Eulerzyklen' },
       { id: 'ad14', nr: '10', name: 'Topo-Sort, DFS, BFS' },
-      { id: 'ad15', nr: '11', name: 'Dijkstra, Bellman-Ford' }
+      { id: 'ad15', nr: '11', name: 'Dijkstra, Bellman-Ford' },
+      { id: 'ad16', nr: '12.1–12.5', name: 'Spannbäume: Prim, Kruskal' },
+      { id: 'ad17', nr: '12.6–12.8', name: 'Union-Find, amortisiert' }
     ],
     ep: [
       { id: 'ep1', nr: '1', name: 'EBNF' },
@@ -1426,6 +1434,195 @@ QUIZ.add('ad', [
     ],
     res: 'd = (1, 3, 3, 0) für a, b, c, d',
     m: 'Bellman-Ford: nach Runde k sind alle Wege mit ≤ k Kanten berücksichtigt.', s: 'Skript AuD 11.4' }
+]);
+
+</script>
+<script>
+// AlgoDat Teil 3: 12 (Minimale Spannbäume, Union-Find, amortisierte Analyse)
+QUIZ.add('ad', [
+  // ---------------- 12.1–12.5 Spannbäume, Prim, Kruskal ----------------
+  { id: 'ad16-01', t: 'ad16', d: 1, k: 'sc', fix: true,
+    q: 'Ein zusammenhängender Graph hat n = 10 Knoten und m = 25 Kanten. Wie viele Kanten hat jeder seiner Spannbäume?',
+    o: ['9', '10', '25', '15'], a: 0,
+    w: { 1: 'Mit n Kanten entsteht ein Kreis.', 2: 'Ein Spannbaum lässt Kanten weg.', 3: 'Das ist m − n.' },
+    e: 'Theorem 12.5 (ii): Ein Baum mit n Knoten ist zusammenhängend und hat genau n − 1 Kanten. Das gilt für jeden Spannbaum, nicht nur für den minimalen.',
+    m: 'Baum mit n Knoten ⟺ zusammenhängend mit n − 1 Kanten.', s: 'Skript AuD 12.2, Theorem 12.5' },
+
+  { id: 'ad16-02', t: 'ad16', d: 1, k: 'sc',
+    q: 'Welche Regel garantiert, dass die Kante, die Prim in jedem Schritt wählt, zum MST gehört?',
+    o: ['Schnittregel: Die günstigste Kante eines Schnitts liegt im MST.', 'Kreisregel: Die günstigste Kante eines Kreises liegt im MST.', 'Dreiecksungleichung', 'Die Kante liegt auf einem kürzesten Weg von s.'], a: 0,
+    w: { 1: 'Die Kreisregel sagt: Die teuerste Kante eines Kreises liegt nicht im MST.', 3: 'Prim sucht keine kürzesten Wege. Das wäre Dijkstra.' },
+    e: 'Prim hält eine Knotenmenge S und nimmt die günstigste Kante des S-Schnitts. Nach Theorem 12.8 gehört sie zum MST. Kruskal begründet man dagegen mit der Kreisregel (Theorem 12.9).',
+    m: 'Prim: Schnittregel. Kruskal: Kreisregel.', s: 'Skript AuD 12.3–12.4, Theoreme 12.8 und 12.10' },
+
+  { id: 'ad16-03', t: 'ad16', d: 2, k: 'sc', fix: true,
+    q: 'Ungerichteter Graph mit Kanten a–b (4), a–c (1), b–c (3), b–d (2), c–d (5), c–e (7), d–e (6), d–f (8), e–f (9). Welches Gesamtgewicht hat der MST?',
+    o: ['20', '18', '21', '24'], a: 0,
+    w: { 1: '18 = 1 + 2 + 3 + 4 + 8. Aber a–b schliesst den Kreis a–c–b, und e wäre nicht angeschlossen.' },
+    e: 'Kruskal: a–c (1) ✓, b–d (2) ✓, b–c (3) ✓, a–b (4) schliesst den Kreis a–c–b ✗, c–d (5) Kreis ✗, d–e (6) ✓, c–e (7) Kreis ✗, d–f (8) ✓. Summe 1 + 2 + 3 + 6 + 8 = 20.',
+    m: 'Kruskal: sortieren, jede Kante nehmen, die keinen Kreis schliesst.', s: 'Skript AuD 12.5' },
+
+  { id: 'ad16-04', t: 'ad16', d: 2, k: 'sc',
+    q: 'Gleicher Graph: a–b (4), a–c (1), b–c (3), b–d (2), c–d (5), c–e (7), d–e (6), d–f (8), e–f (9). Prim startet in a. Welche Kante kommt als **dritte** hinzu?',
+    o: ['b–d', 'b–c', 'a–b', 'd–e'], a: 0,
+    w: { 1: 'Das ist die zweite Kante.', 2: 'Nach a–c ist c–b (3) günstiger als a–b (4).', 3: 'Das ist die vierte.' },
+    e: 'S = {a}: günstigste Schnittkante a–c (1). S = {a, c}: b–c (3). S = {a, b, c}: b–d (2). Danach d–e (6), dann d–f (8). Prim wählt global nicht aufsteigend: die 3 kommt vor der 2, weil b–d erst nach Aufnahme von b im Schnitt liegt.',
+    m: 'Prim betrachtet nur Kanten, die S verlassen.', s: 'Skript AuD 12.4' },
+
+  { id: 'ad16-05', t: 'ad16', d: 2, k: 'tf',
+    q: 'G = (V, E) ist ein Graph mit n Knoten und m Kanten. Wahr oder falsch?',
+    rows: [
+      ['Ist G azyklisch mit m = n − 1, so ist G ein Baum.', true, 'Theorem 12.5 (iii).'],
+      ['Ist G zusammenhängend mit m = n − 1, so ist G ein Baum.', true, 'Theorem 12.5 (ii).'],
+      ['Hat G genau n − 1 Kanten, so ist G ein Baum.', false, 'Ein Dreieck plus ein isolierter Knoten: n = 4, m = 3, aber weder zusammenhängend noch azyklisch.'],
+      ['In einem Baum gibt es zwischen je zwei Knoten genau einen Pfad.', true, 'Theorem 12.5 (v). Zwei verschiedene Pfade ergäben einen Kreis.'],
+      ['Entfernt man aus einem Baum eine Kante, bleibt er zusammenhängend.', false, 'Bäume sind minimal zusammenhängend (vi): Jede Kante ist eine Brücke.']
+    ],
+    e: 'Von den drei Eigenschaften zusammenhängend, azyklisch und m = n − 1 genügen je zwei.',
+    m: 'Zwei von drei: zusammenhängend, azyklisch, n − 1 Kanten.', s: 'Skript AuD 12.2, Theorem 12.5' },
+
+  { id: 'ad16-06', t: 'ad16', d: 2, k: 'sc',
+    q: 'Prim mit Prioritätswarteschlange sieht fast aus wie Dijkstra. Was ist der Unterschied in der Update-Zeile für einen Nachbarn v des neu aufgenommenen Knotens v*?',
+    o: ['Prim: d[v] = min(d[v], w(v*, v)). Dijkstra: d[v] = min(d[v], d[v*] + c(v*, v)).', 'Prim: d[v] = d[v*] + w(v*, v). Dijkstra: d[v] = w(v*, v).', 'Prim nimmt das Maximum statt des Minimums.', 'Es gibt keinen Unterschied, beide berechnen dasselbe.'], a: 0,
+    w: { 1: 'Genau vertauscht.', 2: 'Prim sucht einen minimalen Baum.', 3: 'Der kürzeste-Wege-Baum ist im Allgemeinen kein MST.' },
+    e: 'Beim MST zählt nur das Gewicht der neuen Kante, nicht die Länge des bisherigen Weges. Die Laufzeit ist trotzdem dieselbe: n-mal extractMin, höchstens m-mal decreaseKey, also O((m + n) log n).',
+    m: 'Prim: Schlüssel = Gewicht einer Kante. Dijkstra: Schlüssel = Weglänge.', s: 'Skript AuD 12.4, Theorem 12.11' },
+
+  { id: 'ad16-07', t: 'ad16', d: 3, k: 'tf',
+    q: 'G ist zusammenhängend, alle Kantengewichte sind positiv und paarweise verschieden. Wahr oder falsch?',
+    rows: [
+      ['Der MST ist eindeutig.', true, 'Korollar 12.6.'],
+      ['Die günstigste Kante von G liegt immer im MST.', true, 'Schnittregel mit S = {u} für einen Endpunkt u dieser Kante.'],
+      ['Die teuerste Kante von G liegt nie im MST.', false, 'Nur wenn sie auf einem Kreis liegt. Eine teure Brücke muss in jedem Spannbaum sein.'],
+      ['Addiert man zu allen Gewichten 10, bleibt der MST gleich.', true, 'Jeder Spannbaum hat n − 1 Kanten, alle Summen steigen um 10(n − 1). Die Reihenfolge der Kanten bleibt.'],
+      ['Addiert man zu allen Gewichten 10, bleiben auch alle kürzesten Wege gleich.', false, 'Wege mit vielen Kanten werden stärker verteuert als Wege mit wenigen.']
+    ],
+    e: 'Der MST hängt nur von der Reihenfolge der Kantengewichte ab, kürzeste Wege hängen von den Werten ab.',
+    m: 'MST: nur die Sortierung zählt.', s: 'Skript AuD 12.3, Korollar 12.6, Theoreme 12.8 und 12.9' },
+
+  { id: 'ad16-08', t: 'ad16', d: 3, k: 'sc',
+    q: 'Alle Gewichte sind positiv und verschieden, T ist der MST. Welche Änderung kann T verändern?',
+    o: ['Das Gewicht einer Kante, die nicht in T liegt, stark senken', 'Alle Gewichte quadrieren', 'Alle Gewichte mit 3 multiplizieren', 'Das Gewicht einer Kante in T senken'], a: 0,
+    w: { 1: 'Bei positiven Zahlen bleibt die Reihenfolge erhalten, Kruskal läuft identisch.', 2: 'Reihenfolge bleibt.', 3: 'Die Kante war schon günstigste Kante eines Schnitts und bleibt es.' },
+    e: 'Senkt man eine Nicht-Baumkante e = {u, v} unter das teuerste Gewicht auf dem u-v-Pfad in T, ist diese Pfadkante jetzt teuerste Kante eines Kreises und fliegt nach der Kreisregel raus. Kruskal hängt nur von der Reihenfolge ab, deshalb ändern monotone Umformungen nichts.',
+    m: 'Nicht-Baumkante billiger als das Maximum auf ihrem Baumpfad ⟹ Austausch.', s: 'Skript AuD 12.3, Theorem 12.9' },
+
+  { id: 'ad16-w1', t: 'ad16', d: 2, k: 'w',
+    q: 'Ungerichteter Graph mit Kanten A–B (7), A–C (3), B–C (10), B–D (4), C–D (6), C–E (11), D–E (2), D–F (9), E–F (5), E–G (12), F–G (8), B–G (1). Bestimme den MST mit Kruskal und gib sein Gesamtgewicht ein.',
+    ans: { k: 'num', v: 21 },
+    sol: [
+      'Sortiert: B–G 1, D–E 2, A–C 3, B–D 4, E–F 5, C–D 6, A–B 7, F–G 8, D–F 9, B–C 10, C–E 11, E–G 12.',
+      'B–G ✓, D–E ✓, A–C ✓, B–D ✓ (Komponenten {B, G, D, E} und {A, C}), E–F ✓.',
+      'C–D (6) verbindet {A, C} mit {B, D, E, F, G} ✓. Jetzt sind 6 = n − 1 Kanten gewählt, fertig.',
+      'Alle restlichen Kanten würden einen Kreis schliessen.',
+      'Gewicht: 1 + 2 + 3 + 4 + 5 + 6 = 21.'
+    ],
+    res: 'MST = {B–G, D–E, A–C, B–D, E–F, C–D}, Gewicht 21.',
+    m: 'Bei n − 1 gewählten Kanten kann man aufhören.', s: 'Skript AuD 12.5' },
+
+  { id: 'ad16-w2', t: 'ad16', d: 3, k: 'w',
+    q: 'Beweise die Schnittregel: Sind alle Gewichte verschieden und ist ∅ ≠ S ⊊ V, dann liegt die günstigste Kante e des S-Schnitts in jedem minimalen Spannbaum.',
+    hint: 'Austauschargument: Nimm einen Spannbaum T ohne e und füge e hinzu.',
+    sol: [
+      'Sei e = {u, v} mit u ∈ S, v ∉ S die günstigste Schnittkante, und sei T ein Spannbaum ohne e.',
+      'T ∪ {e} enthält nach Theorem 12.5 (iv) genau einen Kreis C, und e liegt auf C.',
+      'C \\ {e} ist ein Pfad von u ∈ S nach v ∉ S. Er muss den Schnitt mindestens einmal kreuzen, enthält also eine Kante e′ ≠ e im S-Schnitt.',
+      'Nach Wahl von e gilt w(e) < w(e′). Der Graph T′ = (T \\ {e′}) ∪ {e} ist zusammenhängend und hat n − 1 Kanten, ist also ein Spannbaum.',
+      'w(T′) = w(T) − w(e′) + w(e) < w(T). Also ist T nicht minimal. Jeder MST enthält e.'
+    ],
+    res: 'Austausch der Schnittkante e′ auf dem Kreis gegen e macht jeden Baum ohne e billiger.',
+    m: 'Austauschargument: Kante hinzufügen, Kreis finden, teurere Kante entfernen.', s: 'Skript AuD 12.3, Theorem 12.8' },
+
+  // ---------------- 12.6–12.8 Union-Find, amortisierte Analyse ----------------
+  { id: 'ad17-01', t: 'ad17', d: 1, k: 'sc',
+    q: 'Union-Find mit Array S[·] und Listen: Wie lange dauert find(x)?',
+    o: ['O(1)', 'O(log n)', 'O(n)', 'O(α(n))'], a: 0,
+    w: { 1: 'Das ist find in der Baum-Variante mit union by depth.', 2: 'So teuer kann ein einzelnes union sein.', 3: 'Das gilt für Bäume mit Pfadkompression.' },
+    e: 'find(x) liest einfach S[x]. Dafür muss union alle Elemente der kleineren Menge umbenennen.',
+    m: 'Liste: find billig, union teuer. Baum: union billig, find O(Tiefe).', s: 'Skript AuD 12.6.2' },
+
+  { id: 'ad17-02', t: 'ad17', d: 1, k: 'sc',
+    q: 'Was bedeutet „append hat amortisierte Laufzeit O(1)“?',
+    o: ['Jede Folge von k Aufrufen kostet zusammen O(k), auch im schlechtesten Fall.', 'Jeder einzelne Aufruf kostet O(1).', 'Im Erwartungswert über zufällige Eingaben kostet ein Aufruf O(1).', 'Fast alle Aufrufe kosten O(1), ein paar dürfen beliebig teuer sein.'], a: 0,
+    w: { 1: 'Ein append mit Kopieren kostet Θ(ℓ).', 2: 'Amortisiert hat nichts mit Zufall zu tun.', 3: 'Nicht beliebig: Die Summe muss O(k) bleiben.' },
+    e: 'Definition 12.17: Die Aufrufe dieser Operation kosten zusammen höchstens O(k · f(n)) in jeder Folge, egal welche anderen Operationen dazwischen stehen. Es ist ein Worst-Case-Durchschnitt über die Folge.',
+    m: 'Amortisiert = garantierter Durchschnitt über jede Folge, kein Zufall.', s: 'Skript AuD 12.7, Definition 12.17' },
+
+  { id: 'ad17-03', t: 'ad17', d: 2, k: 'sc', fix: true,
+    q: 'Union-Find mit Bäumen, der flachere Baum wird immer unter den tieferen gehängt. Wir starten mit n = 1024 einzelnen Elementen. Welche Tiefe kann ein Baum höchstens erreichen?',
+    o: ['10', '1023', '32', '512'], a: 0,
+    w: { 1: 'Das wäre eine Kette. Die entsteht nur ohne die Regel.', 2: 'Das wäre √n.', 3: 'Das wäre n/2.' },
+    e: 'Lemma 12.14: Ein Baum der Tiefe d hat mindestens $2^{d}$ Knoten. Aus $2^{d} \\le 1024$ folgt d ≤ 10. Die Tiefe wächst nur, wenn zwei gleich tiefe Bäume verschmolzen werden.',
+    m: 'Union by depth: Tiefe ≤ log₂ n.', s: 'Skript AuD 12.6.1, Lemma 12.14' },
+
+  { id: 'ad17-04', t: 'ad17', d: 2, k: 'sc', fix: true,
+    q: 'Ein dynamisches Array startet mit Grösse 1 und verdoppelt bei vollem Array. Nach 16 append-Aufrufen: Wie viele Elemente wurden insgesamt kopiert?',
+    o: ['15', '16', '31', '4'], a: 0,
+    w: { 1: 'Das erste append kopiert nichts.', 2: 'Das wären die Kopien bis zur Grösse 32.', 3: 'So viele Kopiervorgänge sind es, aber sie kopieren unterschiedlich viele Elemente.' },
+    e: 'Kopiert wird beim 2., 3., 5. und 9. append: 1 + 2 + 4 + 8 = 15 Elemente. Danach hat das Array Grösse 16 und ist voll. Allgemein sind es weniger als 2k Kopien bei k Aufrufen.',
+    m: 'Geometrische Summe: 1 + 2 + … + 2^{j} < 2^{j+1}.', s: 'Skript AuD 12.8' },
+
+  { id: 'ad17-05', t: 'ad17', d: 2, k: 'tf',
+    q: 'Kruskal mit Union-Find auf einem zusammenhängenden Graphen mit n Knoten und m Kanten. Wahr oder falsch?',
+    rows: [
+      ['Kruskal ruft höchstens 2m-mal find und genau (n − 1)-mal union auf.', true, 'Zwei find pro Kante, ein union pro aufgenommene Kante.'],
+      ['In der Listen-Variante kann ein einzelnes union Θ(n) kosten.', true, 'Zwei Mengen der Grösse n/2 vereinigen.'],
+      ['In der Listen-Variante kosten alle n − 1 union-Aufrufe zusammen O(n log n).', true, 'Theorem 12.16: Jedes S[x] ändert sich höchstens log₂ n-mal.'],
+      ['Die Gesamtlaufzeit O(m log n) wird von den union-Aufrufen dominiert.', false, 'Das Sortieren der Kanten kostet O(m log n) und dominiert.']
+    ],
+    e: 'Kruskal = Sortieren O(m log n) + 2m find + (n − 1) union. Bei beiden Union-Find-Varianten bleibt O(m log n).',
+    m: 'Bei Kruskal dominiert das Sortieren.', s: 'Skript AuD 12.6–12.7, Theoreme 12.15 und 12.16' },
+
+  { id: 'ad17-06', t: 'ad17', d: 2, k: 'sc',
+    q: 'Dynamisches Array: Verdoppeln bei vollem Array, Halbieren erst, wenn die Länge auf ein Viertel der Grösse fällt. Warum nicht schon bei der Hälfte halbieren?',
+    o: ['Abwechselnd append und pop an der Grenze würde sonst jedes Mal kopieren.', 'Weil ein halbes Array nie voll sein kann.', 'Damit get in O(1) bleibt.', 'Weil pop sonst Θ(n) im Durchschnitt hätte, auch ohne Kopieren.'], a: 0,
+    w: { 1: 'Das trifft den Punkt nicht.', 2: 'get ist bei beiden Varianten O(1).', 3: 'Ohne Kopieren kostet pop O(1).' },
+    e: 'Nach jedem Kopieren ist das neue Array halb voll, gleich weit weg vom nächsten Verdoppeln wie vom nächsten Halbieren. Halbiert man schon bei der Hälfte, wechselt ein append/pop-Paar an der Grenze ständig zwischen beiden und jede Operation kostet Θ(ℓ).',
+    m: 'Abstand zwischen Wachs- und Schrumpfschwelle macht die amortisierte Analyse möglich.', s: 'Skript AuD 12.8, Theorem 12.18' },
+
+  { id: 'ad17-07', t: 'ad17', d: 3, k: 'sc', fix: true,
+    q: 'Listen-Variante mit Umbenennen der kleineren Menge, Start mit n = 1000 Einermengen. Wie oft kann sich der Eintrag S[x] für ein festes x höchstens ändern?',
+    o: ['9', '10', '999', '500'], a: 0,
+    w: { 1: 'Nach 10 Änderungen hätte die Menge mindestens 1024 > 1000 Elemente.', 2: 'Das wäre ohne die Regel „kleinere Menge umbenennen“.', 3: 'Zu grob.' },
+    e: 'Jedes Mal, wenn S[x] sich ändert, war die Menge von x die kleinere. Die neue Menge ist also mindestens doppelt so gross. Nach j Änderungen hat sie mindestens $2^{j}$ Elemente. Aus $2^{j} \\le 1000$ folgt j ≤ 9.',
+    m: 'Pro Element zählen statt pro Aufruf.', s: 'Skript AuD 12.7, Theorem 12.16' },
+
+  { id: 'ad17-08', t: 'ad17', d: 3, k: 'tf',
+    q: 'Wahr oder falsch?',
+    rows: [
+      ['Weil append amortisiert O(1) ist, kostet jedes einzelne append O(1).', false, 'Ein kopierendes append kostet Θ(ℓ). Nur die Summe ist beschränkt.'],
+      ['Sind die Kanten schon sortiert, läuft Kruskal mit der Listen-Variante in O(m + n log n).', true, '2m find in O(1) und alle union zusammen O(n log n).'],
+      ['Union by depth ohne weitere Tricks: find hat Worst-Case-Laufzeit O(log n) pro Aufruf.', true, 'Lemma 12.14 beschränkt die Tiefe jedes Baums, nicht nur den Durchschnitt.'],
+      ['Mit Pfadkompression sinkt die amortisierte Laufzeit von find auf „fast O(1)“.', true, 'Inverse Ackermannfunktion, in der Praxis höchstens 4.'],
+      ['Eine amortisierte Schranke gilt nur, wenn die Operationen in zufälliger Reihenfolge kommen.', false, 'Sie gilt für jede Folge.']
+    ],
+    e: 'Amortisierte Schranken beschränken Summen, Worst-Case-Schranken einzelne Aufrufe. Union by depth gibt sogar eine Worst-Case-Schranke für find.',
+    m: 'Amortisiert ≠ pro Aufruf, amortisiert ≠ erwartet.', s: 'Skript AuD 12.6–12.8' },
+
+  { id: 'ad17-w1', t: 'ad17', d: 2, k: 'w',
+    q: 'Ein dynamisches Array startet leer mit Grösse 1 und verdoppelt, wenn es voll ist. Es folgen 33 append-Aufrufe. Wie viele Elemente werden insgesamt kopiert? Zeige auch, dass bei k append-Aufrufen allgemein weniger als 2k Elemente kopiert werden.',
+    ans: { k: 'num', v: 63 },
+    sol: [
+      'Kopiert wird, wenn das Array voll ist: beim 2., 3., 5., 9., 17. und 33. append.',
+      'Dabei werden 1, 2, 4, 8, 16 und 32 Elemente kopiert. Summe: 63. Endgrösse 64.',
+      'Allgemein: Ist $2^{j}$ die letzte Grösse, bei der kopiert wurde, so gilt $2^{j} < k$, denn zu diesem Zeitpunkt waren schon $2^{j}$ Elemente drin und eines kam dazu.',
+      'Gesamtkopien $1 + 2 + \\ldots + 2^{j} = 2^{j+1} - 1 < 2k$. Also kosten k append-Aufrufe zusammen O(k).'
+    ],
+    res: '63 Kopien. Allgemein < 2k, also amortisiert O(1) pro append.',
+    m: 'Verdoppeln: Die letzte Kopie ist teurer als alle vorherigen zusammen.', s: 'Skript AuD 12.8, Theorem 12.18' },
+
+  { id: 'ad17-w2', t: 'ad17', d: 3, k: 'w',
+    q: 'Beweise Lemma 12.14: Hängt union immer den flacheren Baum unter den tieferen, so hat jeder Baum der Tiefe d mindestens $2^{d}$ Knoten. Welche Tiefe kann ein Baum bei n = 100 Elementen höchstens haben?',
+    ans: { k: 'num', v: 6 },
+    sol: [
+      'Induktion über die Folge der union-Operationen. Anfang: Jeder Baum hat Tiefe 0 und $1 = 2^{0}$ Knoten.',
+      'Schritt: Verschmelze $T_{1}$ (Tiefe $t_{1}$) und $T_{2}$ (Tiefe $t_{2} \\le t_{1}$), $T_{2}$ kommt unter die Wurzel von $T_{1}$.',
+      'Fall $t_{2} < t_{1}$: Die Tiefe bleibt $t_{1}$, die Knotenzahl wächst. Die Aussage bleibt wahr.',
+      'Fall $t_{2} = t_{1}$: Neue Tiefe $t_{1} + 1$. Nach Induktionshypothese hat jeder Baum mindestens $2^{t_{1}}$ Knoten, zusammen mindestens $2^{t_{1} + 1}$.',
+      'Folgerung: $2^{d} \\le n$, also $d \\le \\log_{2} n$. Für n = 100: $2^{6} = 64 \\le 100 < 128 = 2^{7}$, also d ≤ 6.'
+    ],
+    res: 'Tiefe d ⟹ mindestens 2^d Knoten. Bei n = 100 höchstens Tiefe 6.',
+    m: 'Tiefe wächst nur beim Verschmelzen gleich tiefer Bäume, und dann verdoppelt sich mindestens die Grösse.', s: 'Skript AuD 12.6.1, Lemma 12.14' }
 ]);
 
 </script>
@@ -2569,6 +2766,273 @@ QUIZ.add('dm', [
     ],
     res: '$\\gcd = x^2 + x + 1$',
     m: 'Euklid funktioniert in F[x] genau wie in ℤ, mit dem Grad als Mass.', s: 'Skript DiskMath 5.6' }
+]);
+
+</script>
+<script>
+// DiskMath Teil 3: 5.7 (Polynome als Funktionen), 5.8 (Endliche Körper), 5.9 (Fehlerkorrigierende Codes)
+QUIZ.add('dm', [
+  // ---------------- 5.7 Polynome als Funktionen ----------------
+  { id: 'dm18-01', t: 'dm18', d: 1, k: 'sc',
+    q: 'F ist ein Körper und $a(x) \\in F[x]$. Wann ist α ∈ F eine Nullstelle von a(x)?',
+    o: ['genau dann, wenn $x - \\alpha$ das Polynom a(x) teilt', 'genau dann, wenn $x + \\alpha$ das Polynom a(x) teilt', 'genau dann, wenn a(x) irreduzibel ist', 'nur wenn deg a(x) ≥ 2'], a: 0,
+    w: { 1: 'Vorzeichen: Aus a(α) = 0 folgt der Faktor x − α.', 2: 'Irreduzible Polynome vom Grad ≥ 2 haben gerade keine Nullstellen.', 3: 'Auch x − 3 hat eine Nullstelle.' },
+    e: 'Lemma 5.29: Division mit Rest liefert a(x) = (x − α)·q(x) + r mit konstantem r. Einsetzen von α gibt a(α) = r. Also ist a(α) = 0 genau dann, wenn r = 0.',
+    m: 'Nullstelle α ⟺ Linearfaktor x − α.', s: 'Skript DiskMath 5.7, Lemma 5.29' },
+
+  { id: 'dm18-02', t: 'dm18', d: 1, k: 'sc', fix: true,
+    q: 'Welche Nullstellen hat $a(x) = x^{3} + 2x + 3$ über GF(5)?',
+    o: ['{2, 4}', '{1, 3}', '{0}', 'keine'], a: 0,
+    w: { 1: 'a(1) = 6 ≡ 1 und a(3) = 36 ≡ 1.', 2: 'a(0) = 3.', 3: 'Einsetzen aller fünf Elemente zeigt zwei Nullstellen.' },
+    e: 'Alle Werte durchgehen: a(0) = 3, a(1) = 1, a(2) = 15 ≡ 0, a(3) = 36 ≡ 1, a(4) = 75 ≡ 0. Tatsächlich ist $a(x) = (x - 2)(x - 4)^{2}$, die Nullstelle 4 ist doppelt.',
+    m: 'Über einem endlichen Körper findet man Nullstellen durch Ausprobieren aller Elemente.', s: 'Skript DiskMath 5.7, Definition 5.33' },
+
+  { id: 'dm18-03', t: 'dm18', d: 2, k: 'tf',
+    q: 'Über einem Körper F gilt nach Korollar 5.30: Ein Polynom vom Grad 2 oder 3 ist genau dann irreduzibel, wenn es keine Nullstelle hat. Wahr oder falsch?',
+    rows: [
+      ['$x^{2} + 2$ ist über GF(5) irreduzibel.', true, 'Die Quadrate in GF(5) sind 0, 1, 4. Also wird nie −2 ≡ 3 erreicht, keine Nullstelle.'],
+      ['$x^{2} + 1$ ist über GF(5) irreduzibel.', false, '2² + 1 = 5 ≡ 0. Es gilt x² + 1 = (x − 2)(x − 3).'],
+      ['$x^{3} + x + 1$ ist über GF(2) irreduzibel.', true, 'Werte bei 0 und 1 sind beide 1. Grad 3, keine Nullstelle.'],
+      ['$x^{4} + x^{2} + 1$ ist über GF(2) irreduzibel, weil es keine Nullstelle hat.', false, 'Für Grad 4 reicht das nicht: x⁴ + x² + 1 = (x² + x + 1)² über GF(2).']
+    ],
+    e: 'Ein reduzibles Polynom vom Grad 2 oder 3 hat immer einen Faktor vom Grad 1 und damit eine Nullstelle. Ab Grad 4 kann es in zwei quadratische Faktoren zerfallen, ohne eine Nullstelle zu haben.',
+    m: 'Nullstellentest für Irreduzibilität nur bei Grad 2 und 3.', s: 'Skript DiskMath 5.7, Korollar 5.30' },
+
+  { id: 'dm18-04', t: 'dm18', d: 2, k: 'sc',
+    q: 'Wie viele Polynome a(x) über GF(5) mit $\\deg a \\le 2$ erfüllen a(0) = 1 und a(1) = 2?',
+    o: ['5', '1', '25', 'keines'], a: 0,
+    w: { 1: 'Eindeutig wäre es erst mit drei Werten (Lemma 5.32).', 2: 'Zwei Bedingungen legen zwei der drei Koeffizienten fest.' },
+    e: 'Ein Polynom vom Grad ≤ 2 hat drei Koeffizienten. Zwei Werte legen nur zwei davon fest. Wählt man zusätzlich a(2) frei (5 Möglichkeiten), ist a(x) nach Lemma 5.32 jeweils eindeutig. Also 5 Polynome.',
+    m: 'Grad ≤ d: genau d + 1 Werte legen das Polynom fest.', s: 'Skript DiskMath 5.7, Lemma 5.32' },
+
+  { id: 'dm18-05', t: 'dm18', d: 2, k: 'sc',
+    q: 'Welches Polynom vom Grad ≤ 2 über GF(5) erfüllt a(0) = 1, a(1) = 2 und a(2) = 0?',
+    o: ['$x^{2} + 1$', '$x + 1$', '$2x^{2} + 1$', '$4x^{2} + 2x + 1$'], a: 0,
+    w: { 1: 'x + 1 gibt bei 2 den Wert 3.', 2: '2 + 1 = 3 ≠ 2 bei x = 1.', 3: 'Bei x = 1: 4 + 2 + 1 = 7 ≡ 2, bei x = 2: 16 + 4 + 1 = 21 ≡ 1 ≠ 0.' },
+    e: 'Probe: a(0) = 1, a(1) = 2, a(2) = 5 ≡ 0. Nach Lemma 5.32 gibt es genau ein solches Polynom.',
+    m: 'Interpolationsaufgaben lassen sich durch Einsetzen schnell prüfen.', s: 'Skript DiskMath 5.7, Lemma 5.32' },
+
+  { id: 'dm18-06', t: 'dm18', d: 3, k: 'sc',
+    q: 'Das Polynom $x^{2} - 1$ hat in ℤ₈ die vier Nullstellen 1, 3, 5, 7. Warum widerspricht das nicht Theorem 5.31 (höchstens d Nullstellen)?',
+    o: ['ℤ₈ ist kein Körper, das Theorem gilt dort nicht.', 'Theorem 5.31 zählt nur Nullstellen bis 4.', 'Nullstellen werden modulo 4 gezählt, also sind es nur zwei.', 'Das Polynom hat Grad 4, weil ℤ₈ vier Einheiten hat.'], a: 0,
+    w: { 1: 'Eine solche Einschränkung gibt es nicht.', 2: '3 und 7 sind verschiedene Elemente von ℤ₈.', 3: 'Der Grad hängt nicht vom Ring ab.' },
+    e: 'Der Beweis von Theorem 5.31 braucht Lemma 5.29 und Nullteilerfreiheit. In ℤ₈ gilt zum Beispiel (x − 1)(x + 1) = x² − 1, aber auch (x − 3)(x + 3) = x² − 9 = x² − 1. Die Faktorisierung ist nicht eindeutig, weil 2 · 4 = 0 ist.',
+    m: 'Höchstens d Nullstellen gilt über Körpern (allgemein über Integritätsbereichen), nicht in ℤₘ für zusammengesetztes m.', s: 'Skript DiskMath 5.7, Theorem 5.31' },
+
+  { id: 'dm18-07', t: 'dm18', d: 3, k: 'tf',
+    q: 'F ist ein Körper. Wahr oder falsch?',
+    rows: [
+      ['Zwei Polynome vom Grad ≤ d, die an d + 1 Stellen übereinstimmen, sind gleich.', true, 'Ihre Differenz hat Grad ≤ d und d + 1 Nullstellen, ist also das Nullpolynom.'],
+      ['Über GF(p) ist jede Funktion GF(p) → GF(p) durch ein Polynom vom Grad ≤ p − 1 darstellbar.', true, 'Lagrange-Interpolation durch alle p Werte.'],
+      ['Über GF(p) sind $x^{p}$ und $x$ als Polynome gleich.', false, 'Als Funktionen sind sie gleich (kleiner Fermat), als Polynome nicht: Sie haben verschiedene Grade.'],
+      ['Über GF(p) ist jedes Element eine Nullstelle von $x^{p} - x$.', true, 'Kleiner Fermat: $\\alpha^{p} = \\alpha$. Das sind p Nullstellen bei Grad p, also genau so viele wie erlaubt.']
+    ],
+    e: 'Polynom und Polynomfunktion sind verschieden: Über einem endlichen Körper gibt es unendlich viele Polynome, aber nur endlich viele Funktionen.',
+    m: 'Gleich als Funktion heisst nicht gleich als Polynom.', s: 'Skript DiskMath 5.7, Lemma 5.32' },
+
+  { id: 'dm18-w1', t: 'dm18', d: 2, k: 'w',
+    q: 'Bestimme das Polynom a(x) vom Grad ≤ 2 über GF(7) mit a(1) = 2, a(2) = 3 und a(3) = 0. Gib die Koeffizienten $(a_{0}, a_{1}, a_{2})$ an.',
+    hint: 'Ansatz $a_{0} + a_{1}x + a_{2}x^{2}$ und drei Gleichungen modulo 7, oder Lagrange-Formel.',
+    ans: { k: 'vec', v: [4, 0, 5], ph: 'a₀, a₁, a₂' },
+    sol: [
+      'Gleichungen: $a_{0} + a_{1} + a_{2} = 2$, $a_{0} + 2a_{1} + 4a_{2} = 3$, $a_{0} + 3a_{1} + 9a_{2} \\equiv a_{0} + 3a_{1} + 2a_{2} = 0$ (mod 7).',
+      'Zweite minus erste: $a_{1} + 3a_{2} = 1$. Dritte minus zweite: $a_{1} - 2a_{2} = -3$, also $a_{1} + 5a_{2} = 4$.',
+      'Subtrahieren: $2a_{2} = 3$. Das Inverse von 2 modulo 7 ist 4, also $a_{2} = 12 \\equiv 5$.',
+      'Dann $a_{1} = 1 - 15 = -14 \\equiv 0$ und $a_{0} = 2 - 0 - 5 = -3 \\equiv 4$.',
+      'Probe: a(1) = 9 ≡ 2, a(2) = 24 ≡ 3, a(3) = 49 ≡ 0.'
+    ],
+    res: '$a(x) = 5x^{2} + 4$, also (4, 0, 5).',
+    m: 'Division modulo p heisst: mit dem Inversen multiplizieren.', s: 'Skript DiskMath 5.7, Lemma 5.32' },
+
+  { id: 'dm18-w2', t: 'dm18', d: 3, k: 'w',
+    q: 'Zeige: Ist F ein Körper und a(x) ∈ F[x] vom Grad d ≥ 1, dann hat a(x) höchstens d Nullstellen. Wo genau wird gebraucht, dass F ein Körper ist?',
+    sol: [
+      'Angenommen, a(x) hat e > d verschiedene Nullstellen $\\alpha_{1}, \\ldots, \\alpha_{e}$.',
+      'Nach Lemma 5.29 teilt $x - \\alpha_{1}$ das Polynom a(x): $a(x) = (x - \\alpha_{1}) q_{1}(x)$.',
+      'Für i ≥ 2 gilt $0 = a(\\alpha_{i}) = (\\alpha_{i} - \\alpha_{1}) q_{1}(\\alpha_{i})$. Weil $\\alpha_{i} - \\alpha_{1} \\ne 0$ und F nullteilerfrei ist, folgt $q_{1}(\\alpha_{i}) = 0$.',
+      'Induktiv teilt $\\prod_{i=1}^{e} (x - \\alpha_{i})$ das Polynom a(x). Dieses Produkt hat Grad e > d, Widerspruch zu deg a = d.',
+      'Körper wird zweimal gebraucht: für die Division mit Rest durch x − α (Lemma 5.29) und für die Nullteilerfreiheit im dritten Schritt. In ℤ₈ scheitert genau das.'
+    ],
+    res: 'Widerspruch über das Produkt der Linearfaktoren. Benötigt: Division mit Rest und keine Nullteiler.',
+    m: 'Nullteilerfreiheit ist der Kern des Arguments.', s: 'Skript DiskMath 5.7, Theorem 5.31' },
+
+  // ---------------- 5.8 Endliche Körper ----------------
+  { id: 'dm19-01', t: 'dm19', d: 1, k: 'sc', fix: true,
+    q: 'Wie viele Elemente hat $GF(3)[x]_{m(x)}$, wenn m(x) Grad 4 hat?',
+    o: ['81', '12', '64', '27'], a: 0,
+    w: { 1: 'Das wäre 3 · 4. Es sind aber 4 freie Koeffizienten mit je 3 Werten.', 2: 'Das wäre 4³.', 3: 'Das sind die Polynome vom Grad ≤ 2.' },
+    e: 'Reste modulo m(x) sind genau die Polynome vom Grad < 4. Jeder der 4 Koeffizienten hat 3 Möglichkeiten: $3^{4} = 81$.',
+    m: '$|F[x]_{m(x)}| = q^{d}$ für |F| = q und deg m = d.', s: 'Skript DiskMath 5.8, Lemma 5.34' },
+
+  { id: 'dm19-02', t: 'dm19', d: 1, k: 'sc',
+    q: 'Wann ist $F[x]_{m(x)}$ ein Körper?',
+    o: ['genau dann, wenn m(x) irreduzibel ist', 'genau dann, wenn m(x) monisch ist', 'immer, wenn F ein Körper ist', 'genau dann, wenn m(x) eine Nullstelle hat'], a: 0,
+    w: { 1: 'Monisch heisst nur Leitkoeffizient 1.', 2: 'GF(2)[x] modulo x² + 1 ist kein Körper.', 3: 'Dann ist m(x) gerade reduzibel (ab Grad 2).' },
+    e: 'Theorem 5.37, analog zu „ℤₘ ist ein Körper genau dann, wenn m prim ist“. Irreduzibel heisst ggT(a(x), m(x)) = 1 für jedes a ≠ 0 mit kleinerem Grad, also ist jedes a invertierbar.',
+    m: 'Irreduzibel bei Polynomen entspricht prim bei Zahlen.', s: 'Skript DiskMath 5.8, Theorem 5.37' },
+
+  { id: 'dm19-03', t: 'dm19', d: 2, k: 'sc',
+    q: 'In $GF(2)[x]_{x^{2} + x + 1}$ (dem Körper GF(4)): Was ist $x \\cdot (x + 1)$?',
+    o: ['1', '$x^{2} + x$', '0', '$x$'], a: 0,
+    w: { 1: 'Noch nicht reduziert.', 2: 'GF(4) ist ein Körper, also nullteilerfrei.' },
+    e: '$x(x + 1) = x^{2} + x$. Modulo $x^{2} + x + 1$ gilt $x^{2} = x + 1$ (in GF(2) ist −1 = 1). Also $x^{2} + x = (x + 1) + x = 1$. Damit sind x und x + 1 zueinander invers.',
+    m: 'Reduktion: den Leitterm durch den Rest von m(x) ersetzen.', s: 'Skript DiskMath 5.8, Example 5.63' },
+
+  { id: 'dm19-04', t: 'dm19', d: 2, k: 'sc',
+    q: 'Im Körper $GF(2)[x]_{x^{3} + x + 1}$: Was ist das multiplikative Inverse von x?',
+    o: ['$x^{2} + 1$', '$x^{2}$', '$x + 1$', '$x^{2} + x + 1$'], a: 0,
+    w: { 1: 'x · x² = x³ = x + 1 ≠ 1.', 2: 'x(x + 1) = x² + x ≠ 1.', 3: 'x(x² + x + 1) = x³ + x² + x = x² + 1 ≠ 1.' },
+    e: '$x(x^{2} + 1) = x^{3} + x$. Wegen $x^{3} = x + 1$ ist das $(x + 1) + x = 1$.',
+    m: 'In GF(2) gilt a + a = 0.', s: 'Skript DiskMath 5.8, Example 5.64' },
+
+  { id: 'dm19-05', t: 'dm19', d: 2, k: 'mc',
+    q: 'Für welche q gibt es einen Körper mit genau q Elementen? Wähle alle.',
+    o: ['6', '9', '12', '16', '25', '100', '128'], a: [1, 3, 4, 6],
+    w: { 0: '6 = 2 · 3, keine Primzahlpotenz.', 2: '12 = 4 · 3.', 5: '100 = 2² · 5².' },
+    e: 'Theorem 5.39: Ein endlicher Körper mit q Elementen existiert genau dann, wenn q eine Primzahlpotenz ist. 9 = 3², 16 = 2⁴, 25 = 5², 128 = 2⁷.',
+    m: '$q = p^{d}$, gebaut als $GF(p)[x]_{m(x)}$ mit irreduziblem m vom Grad d.', s: 'Skript DiskMath 5.8, Theoreme 5.38 und 5.39' },
+
+  { id: 'dm19-06', t: 'dm19', d: 2, k: 'tf',
+    q: 'Wahr oder falsch?',
+    rows: [
+      ['$\\R[x]_{x^{2} + 1}$ ist ein Körper, der sich wie ℂ verhält.', true, 'x² + 1 hat keine reelle Nullstelle, ist also irreduzibel. x spielt die Rolle von i, denn x² ≡ −1.'],
+      ['$GF(2)[x]_{x^{2} + 1}$ ist ein Körper.', false, 'x² + 1 = (x + 1)² über GF(2), also ist (x + 1)·(x + 1) ≡ 0 ein Nullteiler.'],
+      ['$GF(3)[x]_{x^{2} + 1}$ ist ein Körper mit 9 Elementen.', true, '0² + 1 = 1, 1² + 1 = 2, 2² + 1 = 5 ≡ 2: keine Nullstelle, Grad 2, also irreduzibel.'],
+      ['In $GF(2)[x]_{x^{2} + 1}$ ist x invertierbar.', true, 'x · x = x² ≡ 1. Nicht jedes Element ist invertierbar, x aber schon (ggT(x, x² + 1) = 1).']
+    ],
+    e: 'Lemma 5.36: a(x) ist modulo m(x) genau dann invertierbar, wenn ggT(a(x), m(x)) = 1. Theorem 5.37 ist der Spezialfall, dass das für alle a ≠ 0 gilt.',
+    m: 'Invertierbar modulo m(x) ⟺ ggT mit m(x) ist 1.', s: 'Skript DiskMath 5.8, Lemma 5.36, Theorem 5.37' },
+
+  { id: 'dm19-07', t: 'dm19', d: 3, k: 'sc',
+    q: 'Die multiplikative Gruppe von GF(9) ist zyklisch (Theorem 5.40). Wie viele Elemente von GF(9) sind Erzeuger dieser Gruppe?',
+    o: ['4', '8', '2', '6'], a: 0,
+    w: { 1: 'So viele Elemente hat GF(9)* insgesamt.', 3: 'Das wäre φ(9). Die Gruppe hat aber Ordnung 8.' },
+    e: 'GF(9)* hat 8 Elemente und ist zyklisch, also isomorph zu ⟨ℤ₈; ⊕⟩. Dort sind genau die zu 8 teilerfremden Elemente Erzeuger: φ(8) = 4.',
+    m: 'Zyklische Gruppe der Ordnung n hat φ(n) Erzeuger.', s: 'Skript DiskMath 5.8, Theorem 5.40, verbunden mit 5.3' },
+
+  { id: 'dm19-08', t: 'dm19', d: 3, k: 'sc',
+    q: 'In $GF(2)[x]_{x^{3} + x + 1}$: Welches Element ist $\\frac{x + 1}{x^{2} + 1}$, also $(x + 1) \\cdot (x^{2} + 1)^{-1}$?',
+    o: ['$x^{2} + x$', '$x + 1$', '$x^{2}$', '$x^{2} + x + 1$'], a: 0,
+    w: { 1: 'Das wäre die Division durch 1.', 2: 'Prüfe: x² · (x² + 1) = x⁴ + x² = x ≠ x + 1.', 3: 'Prüfe: (x² + x + 1)(x² + 1) = x² ≠ x + 1.' },
+    e: 'Aus $x(x^{2} + 1) = 1$ folgt $(x^{2} + 1)^{-1} = x$. Also ist das Ergebnis $(x + 1) x = x^{2} + x$. Probe: $(x^{2} + x)(x^{2} + 1) = x^{4} + x^{3} + x^{2} + x$, mit $x^{3} = x + 1$ und $x^{4} = x^{2} + x$ ergibt das $x + 1$.',
+    m: 'Erst das Inverse suchen, dann multiplizieren. Am Schluss mit der Probe kontrollieren.', s: 'Skript DiskMath 5.8, Lemma 5.36' },
+
+  { id: 'dm19-w1', t: 'dm19', d: 2, k: 'w',
+    q: 'Zeige, dass $GF(3)[x]_{x^{2} + 1}$ ein Körper ist, und berechne das Inverse von x + 1 darin. Gib es als $(b_{0}, b_{1})$ für $b_{0} + b_{1}x$ an.',
+    hint: 'Ansatz (x + 1)(b₁x + b₀) ≡ 1 und $x^{2} \\equiv -1$.',
+    ans: { k: 'vec', v: [2, 1], ph: 'b₀, b₁' },
+    sol: [
+      'x² + 1 hat über GF(3) keine Nullstelle: Werte 1, 2, 2 bei 0, 1, 2. Bei Grad 2 heisst das irreduzibel (Korollar 5.30), also ist der Ring ein Körper (Theorem 5.37).',
+      'Ansatz: $(x + 1)(b_{1}x + b_{0}) = b_{1}x^{2} + (b_{0} + b_{1})x + b_{0}$.',
+      'Mit $x^{2} \\equiv -1$: $(b_{0} - b_{1}) + (b_{0} + b_{1})x$.',
+      'Gleich 1 setzen: $b_{0} + b_{1} = 0$ und $b_{0} - b_{1} = 1$. Also $2b_{0} = 1$, das heisst $b_{0} = 2$ (denn 2 · 2 = 4 ≡ 1), und $b_{1} = -2 \\equiv 1$.',
+      'Probe: $(x + 1)(x + 2) = x^{2} + 3x + 2 \\equiv x^{2} + 2 \\equiv -1 + 2 = 1$.'
+    ],
+    res: '$(x + 1)^{-1} = x + 2$, also (2, 1).',
+    m: 'Irreduzibilität bei Grad 2 oder 3: Nullstellen ausschliessen.', s: 'Skript DiskMath 5.8, Theorem 5.37' },
+
+  { id: 'dm19-w2', t: 'dm19', d: 3, k: 'w',
+    q: 'Im Körper $GF(2)[x]_{x^{3} + x + 1}$: Berechne alle Potenzen $x^{0}, x^{1}, \\ldots, x^{7}$. Folgere, dass x die multiplikative Gruppe erzeugt, und bestimme damit $(x^{2} + x + 1)^{-1}$. Gib die Ordnung von x ein.',
+    hint: 'Jedes Mal mit x multiplizieren und $x^{3}$ durch x + 1 ersetzen.',
+    ans: { k: 'num', v: 7 },
+    sol: [
+      '$x^{0} = 1$, $x^{1} = x$, $x^{2} = x^{2}$, $x^{3} = x + 1$.',
+      '$x^{4} = x^{2} + x$, $x^{5} = x^{3} + x^{2} = x^{2} + x + 1$, $x^{6} = x^{3} + x^{2} + x = x^{2} + 1$, $x^{7} = x^{3} + x = 1$.',
+      'Die Potenzen $x^{0}, \\ldots, x^{6}$ sind alle 7 verschiedenen Elemente ≠ 0. Also hat x Ordnung 7 und erzeugt GF(8)*.',
+      'Weil 7 prim ist, wäre das auch ohne Rechnung klar: Jedes Element ≠ 1 hat Ordnung 7 (Lagrange).',
+      'Inverses: $x^{2} + x + 1 = x^{5}$, also ist das Inverse $x^{7-5} = x^{2}$. Probe: $x^{2}(x^{2} + x + 1) = x^{4} + x^{3} + x^{2} = (x^{2} + x) + (x + 1) + x^{2} = 1$.'
+    ],
+    res: 'Ordnung 7. $(x^{2} + x + 1)^{-1} = x^{2}$.',
+    m: 'Mit einem Erzeuger wird Multiplikation zur Addition der Exponenten modulo q − 1.', s: 'Skript DiskMath 5.8, Theorem 5.40' },
+
+  // ---------------- 5.9 Fehlerkorrigierende Codes ----------------
+  { id: 'dm20-01', t: 'dm20', d: 1, k: 'sc', fix: true,
+    q: 'Wie gross ist die Hamming-Distanz zwischen 10110 und 11100?',
+    o: ['2', '3', '1', '4'], a: 0,
+    e: 'Stellenweise vergleichen: 1=1, 0≠1, 1=1, 1≠0, 0=0. Zwei Stellen unterscheiden sich.',
+    m: 'Hamming-Distanz = Anzahl verschiedener Stellen.', s: 'Skript DiskMath 5.9, Definition 5.37' },
+
+  { id: 'dm20-02', t: 'dm20', d: 1, k: 'sc', fix: true,
+    q: 'Ein Code hat Minimaldistanz d = 5. Wie viele Fehler kann er sicher korrigieren?',
+    o: ['2', '1', '4', '5'], a: 0,
+    w: { 1: 'Es geht mehr: 2 · 2 + 1 = 5.', 2: 'Bei 3 Fehlern könnte das empfangene Wort näher an einem anderen Codewort liegen.' },
+    e: 'Theorem 5.41: t-fehlerkorrigierend ⟺ d ≥ 2t + 1. Mit d = 5 ist t = 2 das grösste mögliche t.',
+    m: '$t = \\lfloor (d - 1)/2 \\rfloor$.', s: 'Skript DiskMath 5.9, Theorem 5.41' },
+
+  { id: 'dm20-03', t: 'dm20', d: 2, k: 'sc',
+    q: 'Wie gross ist die Minimaldistanz des Codes {00000, 11100, 00111, 11011}, und wie viele Fehler korrigiert er?',
+    o: ['d = 3, t = 1', 'd = 4, t = 2', 'd = 2, t = 1', 'd = 3, t = 2'], a: 0,
+    w: { 1: 'Nur zwei Paare haben Distanz 4.', 2: 'Kein Paar hat Distanz 2.', 3: '2 · 2 + 1 = 5 > 3.' },
+    e: 'Distanzen: 00000–11100: 3, 00000–00111: 3, 00000–11011: 4, 11100–00111: 4, 11100–11011: 3, 00111–11011: 3. Minimum 3, also t = 1.',
+    m: 'd_min ist das Minimum über alle Paare, nicht nur über Paare mit dem Nullwort.', s: 'Skript DiskMath 5.9, Example 5.66' },
+
+  { id: 'dm20-04', t: 'dm20', d: 2, k: 'sc',
+    q: 'Ein Polynomcode über GF(q) codiert k Informationssymbole als Werte von a(x) an n verschiedenen Stellen. Welche Minimaldistanz hat er?',
+    o: ['n − k + 1', 'n − k', 'k + 1', '2k − 1'], a: 0,
+    w: { 1: 'Um eins zu klein: Zwei verschiedene Polynome vom Grad ≤ k − 1 stimmen an höchstens k − 1 Stellen überein.' },
+    e: 'Theorem 5.42: a(x) hat Grad ≤ k − 1 und ist durch k Werte bestimmt. Zwei verschiedene Codewörter stimmen also an höchstens k − 1 Stellen überein und unterscheiden sich an mindestens n − (k − 1) Stellen.',
+    m: 'Polynomcode: d = n − k + 1.', s: 'Skript DiskMath 5.9, Theorem 5.42' },
+
+  { id: 'dm20-05', t: 'dm20', d: 2, k: 'sc',
+    q: 'Über GF(5) mit Stellen 0, 1, 2, 3, 4 und k = 2 wird die Information $(a_{0}, a_{1}) = (2, 3)$ als Werte von $a(x) = 2 + 3x$ codiert. Welches Codewort entsteht?',
+    o: ['(2, 0, 3, 1, 4)', '(2, 5, 8, 11, 14)', '(2, 3, 4, 0, 1)', '(3, 0, 2, 4, 1)'], a: 0,
+    w: { 1: 'Noch modulo 5 reduzieren.', 2: 'Das wäre 2 + x.', 3: 'Das wäre 3 + 2x.' },
+    e: 'a(0) = 2, a(1) = 5 ≡ 0, a(2) = 8 ≡ 3, a(3) = 11 ≡ 1, a(4) = 14 ≡ 4.',
+    m: 'Codieren heisst auswerten.', s: 'Skript DiskMath 5.9, Theorem 5.42' },
+
+  { id: 'dm20-06', t: 'dm20', d: 2, k: 'tf',
+    q: 'Wahr oder falsch?',
+    rows: [
+      ['Ein Code mit d = 4 korrigiert 2 Fehler.', false, '2 · 2 + 1 = 5 > 4. Er korrigiert nur 1 Fehler.'],
+      ['Ein (n, k)-Code über einem Alphabet mit q Symbolen hat $q^{k}$ Codewörter.', true, 'Definition 5.36. E ist injektiv auf $A^{k}$.'],
+      ['Die CD verwendet einen (32, 28)-Code über GF(2⁸) mit Minimaldistanz 5.', true, '32 − 28 + 1 = 5, also t = 2 pro Block.'],
+      ['Ein Polynomcode über GF(q) kann beliebig lange Codewörter haben.', false, 'Man braucht n verschiedene Stellen in GF(q), also n ≤ q.']
+    ],
+    e: 'Polynomcodes erreichen d = n − k + 1, sind aber durch die Körpergrösse beschränkt. Darum nimmt man grosse Körper wie GF(2⁸).',
+    m: 'n ≤ q bei Polynomcodes.', s: 'Skript DiskMath 5.9, Theorem 5.42, Example 5.68' },
+
+  { id: 'dm20-07', t: 'dm20', d: 3, k: 'sc',
+    q: 'Über GF(5) (Stellen 0 bis 4, k = 2) wird (2, 0, 3, 2, 4) empfangen. Höchstens ein Symbol ist falsch. Welche Information wurde gesendet?',
+    o: ['(2, 3)', '(2, 2)', '(0, 4)', 'nicht eindeutig bestimmbar'], a: 0,
+    w: { 1: '2 + 2x ergibt (2, 4, 1, 3, 0) und passt nur an einer Stelle.', 2: '4x ergibt (0, 4, 3, 2, 1) und passt nur an zwei Stellen.', 3: 'd = 5 − 2 + 1 = 4 ≥ 3, also wird ein Fehler korrigiert.' },
+    e: '2 + 3x ergibt (2, 0, 3, 1, 4) und stimmt an vier Stellen mit dem Empfang überein, nur Stelle 3 ist falsch. Zwei verschiedene Geraden stimmen an höchstens einer Stelle überein, also passt keine andere Gerade an vier Stellen.',
+    m: 'Decodieren: das Polynom suchen, das an den meisten Stellen passt.', s: 'Skript DiskMath 5.9, Theoreme 5.41 und 5.42' },
+
+  { id: 'dm20-08', t: 'dm20', d: 3, k: 'tf',
+    q: 'C ist ein Code mit Minimaldistanz d. Wahr oder falsch?',
+    rows: [
+      ['Ist d = 2t, so gibt es ein Wort, das von zwei Codewörtern jeweils Distanz ≤ t hat.', true, 'Auf halbem Weg zwischen zwei Codewörtern mit Distanz 2t. Genau das nutzt die Richtung ⟹ von Theorem 5.41.'],
+      ['Bei d = 2 bemerkt man jeden Einzelfehler, kann ihn aber nicht korrigieren.', true, 'Ein Fehler führt nie zu einem anderen Codewort, aber das Wort kann zu zwei Codewörtern Distanz 1 haben.'],
+      ['Ein (n, k)-Polynomcode über GF(2⁸) ergibt einen binären (8n, 8k)-Code mit Minimaldistanz mindestens n − k + 1.', true, 'Verschiedene Bytes unterscheiden sich in mindestens einem Bit.'],
+      ['Verdoppelt man jedes Bit eines Codes mit Minimaldistanz d, ist die neue Minimaldistanz d + 2.', false, 'Jede abweichende Stelle zählt doppelt: neue Minimaldistanz 2d.']
+    ],
+    e: 'Die Minimaldistanz ist die eine Zahl, die bestimmt, wie viele Fehler sich korrigieren lassen.',
+    m: 'd ≥ 2t + 1 zum Korrigieren. d ≥ s + 1, um s Fehler zu bemerken.', s: 'Skript DiskMath 5.9, Theorem 5.41' },
+
+  { id: 'dm20-w1', t: 'dm20', d: 2, k: 'w',
+    q: 'Polynomcode über GF(7), Stellen 0, 1, 2, 3, 4, k = 2. Empfangen wird (3, 5, 0, 6, 4), höchstens ein Symbol ist falsch. Bestimme die gesendete Information $(a_{0}, a_{1})$ mit $a(x) = a_{0} + a_{1}x$.',
+    hint: 'Zwei Werte legen eine Gerade fest. Probiere Paare, bis die Gerade an mindestens vier Stellen passt.',
+    ans: { k: 'vec', v: [3, 2], ph: 'a₀, a₁' },
+    sol: [
+      'd = n − k + 1 = 4 ≥ 3, also ist t = 1 korrigierbar und die Lösung eindeutig.',
+      'Aus a(0) = 3 und a(1) = 5 folgt $a_{0} = 3$, $a_{1} = 2$.',
+      'Prüfen: a(2) = 7 ≡ 0 ✓, a(3) = 9 ≡ 2 ✗ (empfangen 6), a(4) = 11 ≡ 4 ✓.',
+      'Vier von fünf Stellen passen, nur Stelle 3 ist falsch. Gesendet war (3, 5, 0, 2, 4).'
+    ],
+    res: '$(a_{0}, a_{1}) = (3, 2)$.',
+    m: 'Bei einem Fehler unter n Stellen passt das richtige Polynom an n − 1 Stellen.', s: 'Skript DiskMath 5.9, Theorem 5.42' },
+
+  { id: 'dm20-w2', t: 'dm20', d: 3, k: 'w',
+    q: 'Beweise beide Richtungen von Theorem 5.41: Ein Code mit Minimaldistanz d ist genau dann t-fehlerkorrigierend, wenn d ≥ 2t + 1. Für welches grösste t ist ein (12, 4)-Polynomcode über GF(13) t-fehlerkorrigierend?',
+    ans: { k: 'num', v: 4 },
+    sol: [
+      '(⇐) Sei d ≥ 2t + 1. Hätte ein Wort r Distanz ≤ t zu zwei Codewörtern c und c′, dann wäre nach der Dreiecksungleichung d(c, c′) ≤ 2t < d. Widerspruch. Also ist das nächste Codewort eindeutig, und D decodiert dorthin.',
+      '(⟹) Sei d ≤ 2t, also gibt es c ≠ c′ mit Distanz ≤ 2t. Ändere c an der Hälfte dieser Stellen (höchstens t) in Richtung c′. Das Wort r hat Distanz ≤ t zu beiden. D kann nicht beide Informationen liefern.',
+      'Polynomcode: d = n − k + 1 = 12 − 4 + 1 = 9.',
+      'Grösstes t mit 2t + 1 ≤ 9 ist t = 4.'
+    ],
+    res: 'Theorem bewiesen über die Dreiecksungleichung bzw. ein Wort in der Mitte. Der (12, 4)-Code korrigiert t = 4 Fehler.',
+    m: 'Kugeln mit Radius t um die Codewörter dürfen sich nicht schneiden.', s: 'Skript DiskMath 5.9, Theoreme 5.41 und 5.42' }
 ]);
 
 </script>
@@ -4815,6 +5279,273 @@ QUIZ.add('la', [
 
 </script>
 <script>
+// LinAlg Teil 3: II 6.4 (Orthonormalbasen, Gram-Schmidt, QR), II 7 (Determinante, Permutationen, Kofaktoren, Cramer)
+QUIZ.add('la', [
+  // ---------------- II 6.4 Orthonormalbasen, Gram-Schmidt ----------------
+  { id: 'la18-01', t: 'la18', d: 1, k: 'sc',
+    q: 'Q ist eine quadratische orthogonale Matrix, also $Q^\\top Q = I$. Was ist $Q^{-1}$?',
+    o: ['$Q^\\top$', '$Q$', '$-Q$', 'Q ist im Allgemeinen nicht invertierbar.'], a: 0,
+    w: { 1: 'Das gilt nur für spezielle Q wie Spiegelungen.', 3: 'Aus $Q^\\top Q = I$ folgt für quadratisches Q die Invertierbarkeit.' },
+    e: 'Für quadratische Matrizen ist eine Linksinverse automatisch die Inverse. Also $Q^{-1} = Q^\\top$, und damit auch $QQ^\\top = I$.',
+    m: 'Orthogonal: Inverse = Transponierte.', s: 'Skript LinAlg II 6.4, Definition 6.4.3' },
+
+  { id: 'la18-02', t: 'la18', d: 1, k: 'mc',
+    q: 'Welche Matrizen sind orthogonal? Wähle alle.',
+    o: ['$\\mat{0,1;1,0}$', '$\\frac{1}{\\sqrt{2}}\\mat{1,1;1,-1}$', '$\\mat{1,1;0,1}$', '$\\mat{\\cos\\theta,-\\sin\\theta;\\sin\\theta,\\cos\\theta}$', '$2I$'], a: [0, 1, 3],
+    w: { 2: 'Die Spalten (1, 0) und (1, 1) sind nicht orthogonal.', 4: 'Spalten haben Länge 2, nicht 1.' },
+    e: 'Orthogonal heisst: Die Spalten sind orthonormal. Permutationsmatrizen und Drehungen sind die Standardbeispiele.',
+    m: 'Spalten paarweise orthogonal und jede mit Länge 1.', s: 'Skript LinAlg II 6.4, Examples 6.4.4 und 6.4.5' },
+
+  { id: 'la18-03', t: 'la18', d: 2, k: 'sc',
+    q: 'Gram-Schmidt auf $a_{1} = (1, 1, 0)$ und $a_{2} = (1, 0, 1)$. Was ist $q_{2}$?',
+    o: ['$\\frac{1}{\\sqrt{6}}(1, -1, 2)$', '$\\frac{1}{\\sqrt{2}}(1, 0, 1)$', '$\\frac{1}{\\sqrt{3}}(1, -1, 1)$', '$(\\frac{1}{2}, -\\frac{1}{2}, 1)$'], a: 0,
+    w: { 1: 'Das ist nur $a_{2}$ normiert, aber nicht orthogonal zu $q_{1}$.', 2: 'Orthogonal zu $q_{1}$, liegt aber nicht in span($a_{1}, a_{2}$).', 3: 'Richtige Richtung, aber noch nicht normiert.' },
+    e: '$q_{1} = \\frac{1}{\\sqrt{2}}(1, 1, 0)$. $a_{2}^\\top q_{1} = \\frac{1}{\\sqrt{2}}$, also $q_{2}\' = a_{2} - \\frac{1}{2}(1, 1, 0) = (\\frac{1}{2}, -\\frac{1}{2}, 1)$. Norm $\\sqrt{3/2}$, normiert $\\frac{1}{\\sqrt{6}}(1, -1, 2)$.',
+    m: 'Erst Projektion auf die bisherigen q abziehen, dann normieren.', s: 'Skript LinAlg II 6.4, Algorithm 6.4.8' },
+
+  { id: 'la18-04', t: 'la18', d: 2, k: 'tf',
+    q: 'Q ist eine m × n-Matrix mit orthonormalen Spalten und m > n. Wahr oder falsch?',
+    rows: [
+      ['$Q^\\top Q = I_{n}$', true, 'Einträge sind $q_{i}^\\top q_{j}$, also 1 auf der Diagonalen und 0 sonst.'],
+      ['$QQ^\\top = I_{m}$', false, '$QQ^\\top$ hat Rang n < m. Es ist die Projektion auf C(Q).'],
+      ['Die Projektion von b auf C(Q) ist $QQ^\\top b$.', true, 'Proposition 6.4.7: $A(A^\\top A)^{-1}A^\\top$ mit $A^\\top A = I$.'],
+      ['Die Kleinste-Quadrate-Lösung von Qx = b ist $\\hat{x} = Q^\\top b$.', true, 'Normalengleichungen $Q^\\top Q \\hat{x} = Q^\\top b$ mit $Q^\\top Q = I$.']
+    ],
+    e: 'Orthonormale Spalten machen $A^\\top A$ zur Einheitsmatrix. Alle Formeln aus Kapitel 5 und 6 werden dadurch einfacher.',
+    m: '$Q^\\top Q = I$ immer, $QQ^\\top = I$ nur für quadratisches Q.', s: 'Skript LinAlg II 6.4, Proposition 6.4.7' },
+
+  { id: 'la18-05', t: 'la18', d: 2, k: 'sc',
+    q: 'Q hat die orthonormalen Spalten $q_{1} = \\frac{1}{3}(1, 2, 2)$ und $q_{2} = \\frac{1}{3}(2, -2, 1)$. Was ist die Kleinste-Quadrate-Lösung $\\hat{x}$ von Qx = b für b = (1, 1, 1)?',
+    o: ['$(\\frac{5}{3}, \\frac{1}{3})$', '$(5, 1)$', '$(\\frac{7}{9}, \\frac{8}{9})$', '$(1, 1)$'], a: 0,
+    w: { 1: 'Den Faktor 1/3 nicht vergessen.', 2: 'Das sind die ersten Einträge der Projektion $Q\\hat{x}$, nicht $\\hat{x}$.' },
+    e: '$\\hat{x} = Q^\\top b = (q_{1}^\\top b, q_{2}^\\top b) = (\\frac{5}{3}, \\frac{1}{3})$. Kein Gleichungssystem nötig.',
+    m: 'Orthonormale Spalten: Koeffizienten sind Skalarprodukte.', s: 'Skript LinAlg II 6.4, Proposition 6.4.7' },
+
+  { id: 'la18-06', t: 'la18', d: 2, k: 'sc',
+    q: 'A = QR ist die QR-Zerlegung einer Matrix A mit unabhängigen Spalten. Wie berechnet man R aus A und Q?',
+    o: ['$R = Q^\\top A$', '$R = A Q^\\top$', '$R = Q^{-1}A$, aber nur für quadratisches A', '$R = A^\\top Q$'], a: 0,
+    w: { 1: 'Dimensionen passen nicht.', 2: 'Stimmt für quadratisches A, aber $Q^\\top A$ funktioniert immer.', 3: 'Das ist $R^\\top$.' },
+    e: 'Aus A = QR und $Q^\\top Q = I$ folgt $Q^\\top A = R$. Der Eintrag $r_{ij} = q_{i}^\\top a_{j}$ ist 0 für i > j, weil $a_{j}$ in span($q_{1}, \\ldots, q_{j}$) liegt. Deshalb ist R obere Dreiecksmatrix.',
+    m: '$r_{ij} = q_{i}^\\top a_{j}$, obere Dreiecksmatrix.', s: 'Skript LinAlg II 6.4, Definition 6.4.10, Lemma 6.4.11' },
+
+  { id: 'la18-07', t: 'la18', d: 3, k: 'tf',
+    q: 'Q ist m × n mit orthonormalen Spalten, m > n. Wahr oder falsch?',
+    rows: [
+      ['$\\lVert Qx \\rVert = \\lVert x \\rVert$ für alle $x \\in \\R^{n}$.', true, '$\\lVert Qx \\rVert^{2} = x^\\top Q^\\top Q x = x^\\top x$. Dafür reicht $Q^\\top Q = I$.'],
+      ['$\\lVert Q^\\top y \\rVert = \\lVert y \\rVert$ für alle $y \\in \\R^{m}$.', false, 'Für y ⊥ C(Q) ist $Q^\\top y = 0$.'],
+      ['Gram-Schmidt auf linear abhängige Vektoren bricht ab, weil ein $q_{k}\'$ null wird.', true, 'Liegt $a_{k}$ in span($a_{1}, \\ldots, a_{k-1}$), bleibt nach Abzug der Projektion nichts übrig.'],
+      ['Gram-Schmidt hängt nicht von der Reihenfolge der Vektoren ab.', false, '$q_{1}$ ist immer die Richtung des ersten Vektors. Andere Reihenfolge, andere Basis (gleicher Span).']
+    ],
+    e: 'Orthonormale Spalten erhalten Längen. Die Transponierte tut das nur auf C(Q).',
+    m: 'Längentreu ist Q, nicht unbedingt $Q^\\top$.', s: 'Skript LinAlg II 6.4, Proposition 6.4.6, Theorem 6.4.9' },
+
+  { id: 'la18-w1', t: 'la18', d: 2, k: 'w',
+    q: 'Wende Gram-Schmidt auf $a_{1} = (1, 2, 2)$ und $a_{2} = (3, 0, 3)$ an. Gib $q_{2}$ ein.',
+    ans: { k: 'vec', v: [2 / 3, -2 / 3, 1 / 3], ph: 'z. B. (2/3, …)' },
+    sol: [
+      '$\\lVert a_{1} \\rVert = \\sqrt{1 + 4 + 4} = 3$, also $q_{1} = \\frac{1}{3}(1, 2, 2)$.',
+      '$a_{2}^\\top q_{1} = \\frac{1}{3}(3 + 0 + 6) = 3$.',
+      '$q_{2}\' = a_{2} - 3 q_{1} = (3, 0, 3) - (1, 2, 2) = (2, -2, 1)$.',
+      '$\\lVert q_{2}\' \\rVert = 3$, also $q_{2} = \\frac{1}{3}(2, -2, 1)$. Probe: $q_{1}^\\top q_{2} = \\frac{1}{9}(2 - 4 + 2) = 0$.'
+    ],
+    res: '$q_{2} = (\\frac{2}{3}, -\\frac{2}{3}, \\frac{1}{3})$',
+    m: 'Am Schluss immer die Orthogonalität prüfen.', s: 'Skript LinAlg II 6.4, Algorithm 6.4.8' },
+
+  { id: 'la18-w2', t: 'la18', d: 3, k: 'w',
+    q: 'A hat die Spalten $a_{1} = (1, 2, 2)$ und $a_{2} = (3, 0, 3)$. Bestimme die QR-Zerlegung und löse damit das Kleinste-Quadrate-Problem Ax ≈ b für b = (1, 1, 1). Gib $\\hat{x}$ ein.',
+    hint: '$R\\hat{x} = Q^\\top b$ ist ein Dreieckssystem.',
+    ans: { k: 'vec', v: [4 / 9, 1 / 9], ph: 'x̂₁, x̂₂' },
+    sol: [
+      'Aus der vorigen Rechnung: $q_{1} = \\frac{1}{3}(1, 2, 2)$, $q_{2} = \\frac{1}{3}(2, -2, 1)$.',
+      '$R = Q^\\top A$: $r_{11} = q_{1}^\\top a_{1} = 3$, $r_{12} = q_{1}^\\top a_{2} = 3$, $r_{22} = q_{2}^\\top a_{2} = \\frac{1}{3}(6 + 0 + 3) = 3$. Also $R = \\mat{3,3;0,3}$.',
+      'Normalengleichungen $A^\\top A \\hat{x} = A^\\top b$ werden zu $R\\hat{x} = Q^\\top b = (\\frac{5}{3}, \\frac{1}{3})$.',
+      'Rückwärts einsetzen: $3\\hat{x}_{2} = \\frac{1}{3}$, also $\\hat{x}_{2} = \\frac{1}{9}$. Dann $3\\hat{x}_{1} + \\frac{1}{3} = \\frac{5}{3}$, also $\\hat{x}_{1} = \\frac{4}{9}$.',
+      'Probe mit $A^\\top A = \\mat{9,9;9,18}$ und $A^\\top b = (5, 6)$: $9 \\cdot \\frac{4}{9} + 9 \\cdot \\frac{1}{9} = 5$ ✓, $9 \\cdot \\frac{4}{9} + 18 \\cdot \\frac{1}{9} = 6$ ✓.'
+    ],
+    res: '$\\hat{x} = (\\frac{4}{9}, \\frac{1}{9})$',
+    m: 'QR: Kleinste Quadrate = Dreieckssystem $R\\hat{x} = Q^\\top b$.', s: 'Skript LinAlg II 6.4, Fact 6.4.12' },
+
+  // ---------------- II 7.1–7.2 Determinante, Permutationen ----------------
+  { id: 'la19-01', t: 'la19', d: 1, k: 'sc', fix: true,
+    q: 'Was ist $\\det \\mat{3,1;4,2}$?',
+    o: ['2', '10', '−2', '6'], a: 0,
+    w: { 1: 'Das wäre ad + bc.', 2: 'Vorzeichen: ad − bc = 6 − 4.', 3: 'Das ist nur ad.' },
+    e: '$\\det \\mat{a,b;c,d} = ad - bc = 3 \\cdot 2 - 1 \\cdot 4 = 2$.',
+    m: '2 × 2: ad − bc.', s: 'Skript LinAlg II 7.1, Lemma 7.1.2' },
+
+  { id: 'la19-02', t: 'la19', d: 1, k: 'sc', fix: true,
+    q: 'Welches Vorzeichen hat die Permutation σ mit (σ(1), σ(2), σ(3)) = (2, 1, 3)?',
+    o: ['−1', '+1', '0', '2'], a: 0,
+    w: { 1: 'Es gibt genau ein Paar in falscher Reihenfolge.', 2: 'sgn ist immer ±1.' },
+    e: 'Inversionen: Paare i < j mit σ(i) > σ(j). Hier nur (1, 2), denn 2 > 1. Eine ungerade Anzahl, also sgn = −1. σ ist ein einzelner Tausch.',
+    m: 'sgn = (−1)^{Anzahl Inversionen}.', s: 'Skript LinAlg II 7.2, Definition 7.2.6' },
+
+  { id: 'la19-03', t: 'la19', d: 2, k: 'sc', fix: true,
+    q: 'Welches Vorzeichen hat σ = (2, 4, 1, 3), also σ(1) = 2, σ(2) = 4, σ(3) = 1, σ(4) = 3?',
+    o: ['−1', '+1'], a: 0,
+    e: 'Inversionen: (2 vor 1), (4 vor 1), (4 vor 3). Das sind 3, ungerade, also sgn = −1.',
+    m: 'Für jede Zahl zählen, wie viele kleinere rechts von ihr stehen.', s: 'Skript LinAlg II 7.2, Definition 7.2.6' },
+
+  { id: 'la19-04', t: 'la19', d: 2, k: 'tf',
+    q: 'A ist eine n × n-Matrix. Was folgt aus den vier Axiomen der Determinante? Wahr oder falsch?',
+    rows: [
+      ['Vertauscht man zwei Spalten, ändert det sein Vorzeichen.', true, 'Aus Linearität und „zwei gleiche Zeilen ⟹ 0“, zusammen mit $\\det(A^\\top) = \\det(A)$.'],
+      ['Hat A eine Nullspalte, ist det(A) = 0.', true, 'Linearität in dieser Spalte mit λ = 0.'],
+      ['$\\det(\\lambda A) = \\lambda \\det(A)$.', false, 'Jede der n Spalten liefert einen Faktor λ: $\\det(\\lambda A) = \\lambda^{n} \\det(A)$.'],
+      ['$\\det(A + B) = \\det(A) + \\det(B)$.', false, 'Linear ist det nur in jeder einzelnen Spalte. Gegenbeispiel: A = B = I im 2 × 2-Fall ergibt 4 ≠ 2.'],
+      ['Addiert man ein Vielfaches einer Spalte zu einer anderen, bleibt det gleich.', true, 'Linearität, und der Zusatzterm hat zwei gleiche Spalten.']
+    ],
+    e: 'Axiome: $\\det(A^\\top) = \\det(A)$, linear in jeder Spalte, $\\det(I) = 1$, zwei gleiche Zeilen ergeben 0.',
+    m: 'Linear in jeder Spalte einzeln, nicht in der ganzen Matrix.', s: 'Skript LinAlg II 7, Axiome (1)–(4)' },
+
+  { id: 'la19-05', t: 'la19', d: 2, k: 'sc',
+    q: 'P ist die Permutationsmatrix zur Permutation (4, 3, 2, 1). Was ist det(P)?',
+    o: ['+1', '−1', '0', '24'], a: 0,
+    w: { 1: 'Zähle die Inversionen: Jedes der 6 Paare ist vertauscht.', 2: 'Permutationsmatrizen sind invertierbar.', 3: 'Das ist 4!.' },
+    e: 'Theorem 7.2.9: det(P) = sgn(π). Bei (4, 3, 2, 1) stehen alle 6 Paare falsch, 6 ist gerade, also +1. Alternativ: zwei Tausche (1↔4, 2↔3).',
+    m: 'det(P) = sgn(π) = ±1.', s: 'Skript LinAlg II 7.2, Theorem 7.2.9' },
+
+  { id: 'la19-06', t: 'la19', d: 3, k: 'tf',
+    q: 'Wahr oder falsch?',
+    rows: [
+      ['sgn(σ) = sgn(σ⁻¹).', true, 'σ und σ⁻¹ haben gleich viele Inversionen (ein Paar ist bei σ genau dann falsch, wenn das Bildpaar bei σ⁻¹ falsch ist).'],
+      ['Ein Tausch zweier Werte ändert das Vorzeichen einer Permutation.', true, 'Kern des Beweises von Theorem 7.2.9.'],
+      ['(5, 4, 3, 2, 1) hat Vorzeichen −1.', false, '10 Inversionen, gerade, also +1.'],
+      ['Jede Permutationsmatrix ist orthogonal.', true, 'Ihre Spalten sind verschiedene Einheitsvektoren.'],
+      ['Es gibt gleich viele Permutationen von {1, …, n} mit sgn +1 wie mit sgn −1 (für n ≥ 2).', true, 'Der Tausch der ersten beiden Werte ist eine Bijektion zwischen beiden Sorten.']
+    ],
+    e: 'Das Vorzeichen zählt die Inversionen modulo 2. Jeder Tausch ändert diese Parität.',
+    m: 'Gerade Anzahl Tausche: +1, ungerade: −1.', s: 'Skript LinAlg II 7.2, Lemma 7.2.8, Theorem 7.2.9' },
+
+  { id: 'la19-07', t: 'la19', d: 3, k: 'sc',
+    q: 'Für welche t ist $\\mat{t,2;3,t+1}$ nicht invertierbar?',
+    o: ['t = 2 und t = −3', 't = −2 und t = 3', 'nur t = 0', 'für kein t'], a: 0,
+    w: { 1: 'Vorzeichen prüfen: t(t + 1) − 6 bei t = 3 ist 6.', 2: 'Bei t = 0 ist det = −6.', 3: 'Die quadratische Gleichung hat reelle Lösungen.' },
+    e: 'Lemma 7.1.4: invertierbar ⟺ det ≠ 0. $\\det = t(t + 1) - 6 = t^{2} + t - 6 = (t - 2)(t + 3)$.',
+    m: 'Parameter mit singulärer Matrix: det = 0 lösen.', s: 'Skript LinAlg II 7.1, Lemma 7.1.4' },
+
+  { id: 'la19-w1', t: 'la19', d: 2, k: 'w',
+    q: 'Bestimme alle t, für die $\\mat{t,2;3,t+1}$ nicht invertierbar ist, und begründe mit der Determinante. Welche Dimension hat der Nullraum N(A) für diese t?',
+    ans: { k: 'set', v: [2, -3], ph: 'beide Werte, z. B. 1, 4' },
+    sol: [
+      '$\\det = t(t + 1) - 2 \\cdot 3 = t^{2} + t - 6$.',
+      'Nullstellen: $t^{2} + t - 6 = (t - 2)(t + 3)$, also t = 2 oder t = −3.',
+      'Für diese t ist die Matrix nicht invertierbar (Lemma 7.1.4), für alle anderen schon.',
+      'Bei t = 2: $\\mat{2,2;3,3}$ hat Rang 1, also dim N(A) = 1. Bei t = −3: $\\mat{-3,2;3,-2}$, ebenfalls Rang 1, dim N(A) = 1.'
+    ],
+    res: 't ∈ {2, −3}, dann jeweils Rang 1 und dim N(A) = 1.',
+    m: 'det = 0 heisst: Spalten linear abhängig.', s: 'Skript LinAlg II 7.1, Lemma 7.1.4' },
+
+  { id: 'la19-w2', t: 'la19', d: 3, k: 'w',
+    q: 'Leite nur aus den Axiomen (det linear in jeder Spalte, zwei gleiche Spalten ergeben 0) her, dass das Vertauschen zweier Spalten das Vorzeichen ändert. Bestimme damit det(P) für die Permutationsmatrix zu (2, 3, 4, 1).',
+    hint: 'Setze in beide Spalten u + v ein und multipliziere aus.',
+    ans: { k: 'num', v: -1 },
+    sol: [
+      'Betrachte nur die Spalten i und j, der Rest bleibt fest. Schreibe D(u, v) für det mit u in Spalte i und v in Spalte j.',
+      '0 = D(u + v, u + v), weil zwei gleiche Spalten.',
+      'Linearität: D(u + v, u + v) = D(u, u) + D(u, v) + D(v, u) + D(v, v) = 0 + D(u, v) + D(v, u) + 0.',
+      'Also D(v, u) = −D(u, v).',
+      'Permutation (2, 3, 4, 1): Inversionen (2,1), (3,1), (4,1), also 3. Das sind drei Tausche aus der Identität, det(P) = (−1)³ · det(I) = −1.'
+    ],
+    res: 'Tausch ⟹ Vorzeichenwechsel. det(P) = −1.',
+    m: 'Gleiche Spalten ergeben 0 ⟹ alternierend.', s: 'Skript LinAlg II 7.2, Theorem 7.2.9' },
+
+  // ---------------- II 7.3–7.4 Leibniz, Kofaktoren, Cramer ----------------
+  { id: 'la20-01', t: 'la20', d: 1, k: 'sc', fix: true,
+    q: 'Was ist $\\det \\mat{2,1,3;0,-1,4;0,0,5}$?',
+    o: ['−10', '10', '6', '0'], a: 0,
+    w: { 1: 'Vorzeichen der −1 beachten.', 2: 'Das ist die Summe der Diagonale (Spur).', 3: 'Die Diagonale enthält keine Null.' },
+    e: 'Proposition 7.3.3: Bei Dreiecksmatrizen ist det das Produkt der Diagonale: 2 · (−1) · 5 = −10.',
+    m: 'Dreiecksmatrix: Produkt der Diagonaleinträge.', s: 'Skript LinAlg II 7.3, Proposition 7.3.3' },
+
+  { id: 'la20-02', t: 'la20', d: 1, k: 'sc', fix: true,
+    q: 'Wie viele Summanden hat die Leibniz-Formel $\\det(A) = \\sum_{\\sigma} \\text{sgn}(\\sigma) \\prod_{i} A_{i,\\sigma(i)}$ für eine 4 × 4-Matrix?',
+    o: ['24', '16', '4', '256'], a: 0,
+    w: { 1: 'Das ist die Anzahl Einträge.', 3: 'Das wären alle Funktionen {1..4} → {1..4}, nicht nur Bijektionen.' },
+    e: 'Ein Summand pro Permutation von 4 Elementen: 4! = 24. Deshalb ist die Formel zum Rechnen unpraktisch, Elimination ist viel schneller.',
+    m: 'n × n: n! Summanden.', s: 'Skript LinAlg II 7.3, Theorem 7.3.2' },
+
+  { id: 'la20-03', t: 'la20', d: 2, k: 'sc', fix: true,
+    q: 'Was ist $\\det \\mat{1,2,3;0,1,4;5,6,0}$?',
+    o: ['1', '−1', '0', '49'], a: 0,
+    w: { 1: 'Vorzeichen der Kofaktoren prüfen.', 2: 'Die Spalten sind unabhängig.' },
+    e: 'Entwicklung nach Zeile 1: $1 \\cdot (0 - 24) - 2 \\cdot (0 - 20) + 3 \\cdot (0 - 5) = -24 + 40 - 15 = 1$.',
+    m: 'Kofaktor-Vorzeichen: Schachbrett + − + …', s: 'Skript LinAlg II 7.4, Proposition 7.4.4' },
+
+  { id: 'la20-04', t: 'la20', d: 2, k: 'tf',
+    q: 'A und B sind 3 × 3-Matrizen mit det(A) = 5 und det(B) = −2. Wahr oder falsch?',
+    rows: [
+      ['det(AB) = −10', true, 'Multiplikativität.'],
+      ['det(2A) = 10', false, '$2^{3} \\cdot 5 = 40$.'],
+      ['$\\det(A^{-1}) = \\frac{1}{5}$', true, '$\\det(A)\\det(A^{-1}) = \\det(I) = 1$.'],
+      ['$\\det(A^\\top A) = 25$', true, '$\\det(A^\\top)\\det(A) = 5 \\cdot 5$.'],
+      ['det(−A) = −5', true, '$(-1)^{3} \\cdot 5$. Bei 4 × 4 wäre es +5.']
+    ],
+    e: 'Theorem 7.4.1: det(AB) = det(A) det(B) und $\\det(A^{-1}) = 1/\\det(A)$. Skalare kommen mit Potenz n heraus.',
+    m: '$\\det(\\lambda A) = \\lambda^{n}\\det(A)$.', s: 'Skript LinAlg II 7.4, Theorem 7.4.1' },
+
+  { id: 'la20-05', t: 'la20', d: 2, k: 'sc', fix: true,
+    q: 'Was ist der Kofaktor $C_{12}$ von $A = \\mat{1,2,3;4,5,6;7,8,10}$?',
+    o: ['2', '−2', '−3', '6'], a: 0,
+    w: { 1: 'Vorzeichen $(-1)^{1+2} = -1$ mal det(…) = −(−2).', 2: 'Das ist det(A).', 3: 'Zeile 1 und Spalte 2 streichen.' },
+    e: '$A_{12}$ entsteht durch Streichen von Zeile 1 und Spalte 2: $\\mat{4,6;7,10}$, det = 40 − 42 = −2. $C_{12} = (-1)^{1+2} \\cdot (-2) = 2$.',
+    m: '$C_{ij} = (-1)^{i+j} \\det(A_{ij})$.', s: 'Skript LinAlg II 7.4, Definition 7.4.3' },
+
+  { id: 'la20-06', t: 'la20', d: 2, k: 'sc', fix: true,
+    q: 'Löse 2x + y = 5, x + 3y = 10 mit der Cramerschen Regel. Was ist y?',
+    o: ['3', '1', '5', '−3'], a: 0,
+    w: { 1: 'Das ist x.', 2: 'Durch det(A) = 5 teilen.' },
+    e: 'det(A) = 2 · 3 − 1 · 1 = 5. Für y die zweite Spalte durch b ersetzen: $\\det \\mat{2,5;1,10} = 20 - 5 = 15$. Also y = 15/5 = 3, und x = $\\det \\mat{5,1;10,3}$/5 = 5/5 = 1.',
+    m: '$x_{i} = \\det(A_{i})/\\det(A)$, $A_{i}$ = Spalte i durch b ersetzt.', s: 'Skript LinAlg II 7.4, Proposition 7.4.6' },
+
+  { id: 'la20-07', t: 'la20', d: 3, k: 'sc', fix: true,
+    q: 'Für welches k ist $\\mat{1,2,k;0,1,1;1,0,1}$ nicht invertierbar?',
+    o: ['k = 3', 'k = −3', 'k = 1', 'für jedes k invertierbar'], a: 0,
+    w: { 1: 'Vorzeichen beim dritten Kofaktor beachten.', 2: 'Bei k = 1 ist det = 2.' },
+    e: 'Entwicklung nach Zeile 1: $1 \\cdot (1 - 0) - 2 \\cdot (0 - 1) + k \\cdot (0 - 1) = 3 - k$. Null genau für k = 3. Dann ist Spalte 3 = (3, 1, 1) = 1 · Spalte 1 + 1 · Spalte 2.',
+    m: 'det als Funktion des Parameters aufschreiben, dann null setzen.', s: 'Skript LinAlg II 7.4, Theorem 7.4.1' },
+
+  { id: 'la20-08', t: 'la20', d: 3, k: 'tf',
+    q: 'A und B sind n × n. Wahr oder falsch?',
+    rows: [
+      ['det(AB) = det(BA), auch wenn AB ≠ BA.', true, 'Beide sind det(A) det(B).'],
+      ['Hat A ganzzahlige Einträge und det(A) = ±1, dann hat auch $A^{-1}$ ganzzahlige Einträge.', true, '$A^{-1} = \\frac{1}{\\det A} C^\\top$, und die Kofaktoren sind ganzzahlig.'],
+      ['Ist det(A) = 0, so hat Ax = b für kein b eine Lösung.', false, 'Für b = 0 immer, und für b in C(A) ebenfalls.'],
+      ['Ist A orthogonal, so ist det(A) = ±1.', true, '$\\det(A)^{2} = \\det(A^\\top A) = \\det(I) = 1$.'],
+      ['$A^{-1} = \\frac{1}{\\det A} C$ mit der Kofaktormatrix C.', false, 'Es ist die transponierte Kofaktormatrix: $A^{-1} = \\frac{1}{\\det A} C^\\top$.']
+    ],
+    e: 'Determinantenregeln kombinieren: Multiplikativität, Transponieren, Kofaktorformel für die Inverse.',
+    m: 'Inverse über Kofaktoren: transponieren nicht vergessen.', s: 'Skript LinAlg II 7.4, Theorem 7.4.1, Proposition 7.4.5' },
+
+  { id: 'la20-w1', t: 'la20', d: 2, k: 'w',
+    q: 'Berechne $\\det \\mat{1,2,0,1;2,4,1,3;0,1,1,0;1,0,2,1}$.',
+    hint: 'Erst mit Zeilenoperationen Nullen erzeugen (ändert det nicht), dann entwickeln.',
+    ans: { k: 'num', v: 4 },
+    sol: [
+      'Zeile 2 − 2 · Zeile 1 und Zeile 4 − Zeile 1: $\\mat{1,2,0,1;0,0,1,1;0,1,1,0;0,-2,2,0}$. det bleibt gleich.',
+      'Nach Spalte 1 entwickeln: det = $1 \\cdot \\det \\mat{0,1,1;1,1,0;-2,2,0}$.',
+      'Nach Spalte 3 entwickeln (nur der Eintrag oben ist ≠ 0, Vorzeichen $(-1)^{1+3} = +1$): $1 \\cdot \\det \\mat{1,1;-2,2} = 2 + 2 = 4$.',
+      'Also det = 4.'
+    ],
+    res: 'det = 4',
+    m: 'Zeilenoperation „Vielfaches addieren“ ändert det nicht.', s: 'Skript LinAlg II 7.3–7.4' },
+
+  { id: 'la20-w2', t: 'la20', d: 3, k: 'w',
+    q: 'Löse mit der Cramerschen Regel: 2x + y − z = 5, x + 3y + 2z = 5, x + z = 0. Gib (x, y, z) ein.',
+    ans: { k: 'vec', v: [1, 2, -1], ph: 'x, y, z' },
+    sol: [
+      '$\\det(A) = \\det \\mat{2,1,-1;1,3,2;1,0,1} = 2(3 - 0) - 1(1 - 2) + (-1)(0 - 3) = 6 + 1 + 3 = 10$.',
+      '$\\det(A_{1}) = \\det \\mat{5,1,-1;5,3,2;0,0,1}$. Nach Zeile 3 entwickeln: $1 \\cdot (15 - 5) = 10$. Also x = 1.',
+      '$\\det(A_{2}) = \\det \\mat{2,5,-1;1,5,2;1,0,1} = 2(5 - 0) - 5(1 - 2) + (-1)(0 - 5) = 10 + 5 + 5 = 20$. Also y = 2.',
+      '$\\det(A_{3}) = \\det \\mat{2,1,5;1,3,5;1,0,0}$. Nach Zeile 3 entwickeln: $1 \\cdot (5 - 15) = -10$. Also z = −1.',
+      'Probe: 2 + 2 + 1 = 5 ✓, 1 + 6 − 2 = 5 ✓, 1 − 1 = 0 ✓.'
+    ],
+    res: '(x, y, z) = (1, 2, −1)',
+    m: 'Nach der Zeile oder Spalte mit den meisten Nullen entwickeln.', s: 'Skript LinAlg II 7.4, Proposition 7.4.6' }
+]);
+
+</script>
+<script>
 (function () {
   'use strict';
   var Q = QUIZ.questions, SUBJ = QUIZ.subjects, TOP = QUIZ.topics;
@@ -4825,26 +5556,196 @@ QUIZ.add('la', [
   function subj(f) { for (var i = 0; i < SUBJ.length; i++) if (SUBJ[i].id === f) return SUBJ[i]; }
 
   // ---------- Speicher ----------
+  // Zwei Ebenen: localStorage als schneller Zwischenspeicher und, wenn die
+  // Seite in claude.ai angemeldet geöffnet wird, das eigene Konto (db,
+  // privater Bereich data/users/<id>). Handys löschen localStorage oft,
+  // das Konto bleibt.
   var KEY = 'basisjahr-quiz-v1';
   var S = {
     tab: 'unterwegs', subj: 'all', diff: 'mix', lim: {}, stoffOpen: true,
     stats: {}, days: {}, recent: { tap: [], write: [] }, review: false
   };
+  // at: letzte Änderung, setAt: letzte Änderung der Einstellungen, resetAt: letztes Löschen
+  var meta = { at: 0, setAt: 0, resetAt: 0 };
   SID.forEach(function (f) { S.lim[f] = TOP[f].length - 1; });
+  function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function fixLim(lim, nTop) {
+    // Stand vor dem Update vom 29.11.2026 (ohne gespeicherte Themenanzahl)
+    var oldCount = isObj(nTop) ? nTop : { dm: 17, la: 17, ad: 15, ep: 9 };
+    var out = {};
+    SID.forEach(function (f) {
+      var v = isObj(lim) ? lim[f] : undefined, last = TOP[f].length - 1;
+      if (typeof v !== 'number' || v < 0 || v > last || v !== Math.floor(v)) out[f] = last;
+      // Regler am alten Ende: auf das neue Ende mitnehmen
+      else if (oldCount[f] && v === oldCount[f] - 1) out[f] = last;
+      else out[f] = v;
+    });
+    return out;
+  }
+  function okSubj(v) { return v === 'all' || SID.indexOf(v) >= 0; }
+  function okDiff(v) { return v === 'mix' || v === 1 || v === 2 || v === 3; }
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
       var saved = JSON.parse(raw);
-      for (var k in saved) if (Object.prototype.hasOwnProperty.call(S, k)) S[k] = saved[k];
-      SID.forEach(function (f) {
-        if (typeof S.lim[f] !== 'number' || S.lim[f] < 0 || S.lim[f] > TOP[f].length - 1) S.lim[f] = TOP[f].length - 1;
-      });
-      S.review = false;
+      if (isObj(saved.stats)) S.stats = saved.stats;
+      if (isObj(saved.days)) S.days = saved.days;
+      if (isObj(saved.recent)) S.recent = { tap: saved.recent.tap || [], write: saved.recent.write || [] };
+      if (okSubj(saved.subj)) S.subj = saved.subj;
+      if (okDiff(saved.diff)) S.diff = saved.diff;
+      if (typeof saved.stoffOpen === 'boolean') S.stoffOpen = saved.stoffOpen;
+      if (typeof saved.tab === 'string') S.tab = saved.tab;
+      S.lim = fixLim(saved.lim, saved.nTop);
+      meta.at = +saved.at || 1; meta.setAt = +saved.setAt || 1; meta.resetAt = +saved.resetAt || 0;
     }
   } catch (e) { /* ohne Speicher weiter */ }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignorieren */ }
+  function setKey() { return JSON.stringify([S.lim, S.subj, S.diff, S.stoffOpen]); }
+  var lastSet = setKey();
+  function snapshot() {
+    var nTop = {}; SID.forEach(function (f) { nTop[f] = TOP[f].length; });
+    return {
+      v: 2, tab: S.tab, subj: S.subj, diff: S.diff, lim: S.lim, stoffOpen: S.stoffOpen,
+      stats: S.stats, days: S.days, recent: S.recent, nTop: nTop,
+      at: meta.at, setAt: meta.setAt, resetAt: meta.resetAt
+    };
   }
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) { /* ignorieren */ } }
+  function save() {
+    var now = Date.now();
+    meta.at = Math.max(now, meta.at + 1);
+    var k = setKey(); if (k !== lastSet) { lastSet = k; meta.setAt = meta.at; }
+    saveLocal();
+    cloudQueue();
+  }
+
+  // Zusammenführen mit dem Stand aus dem Konto. Pro Frage gewinnt die zuletzt
+  // beantwortete Version, pro Tag die grössere Zahl, bei den Einstellungen
+  // die zuletzt geänderte Seite. Was vor einem "Fortschritt löschen" lag, fällt weg.
+  function mergeRemote(r) {
+    var resetAt = Math.max(meta.resetAt, +r.resetAt || 0);
+    var rAt = +r.at || 0;
+    var stats = {};
+    function take(src) {
+      if (!isObj(src)) return;
+      Object.keys(src).forEach(function (id) {
+        var st = src[id];
+        if (!isObj(st) || !BY_ID[id]) return;
+        var t = +st.t || 0;
+        if (resetAt && t < resetAt) return;
+        var have = stats[id];
+        if (!have || t > (+have.t || 0) || (t === (+have.t || 0) && (+st.n || 0) > (+have.n || 0))) {
+          stats[id] = { n: +st.n || 0, c: +st.c || 0, ok: !!st.ok, t: t };
+        }
+      });
+    }
+    take(S.stats); take(r.stats);
+    var days = {};
+    [[S.days, meta.at], [r.days, rAt]].forEach(function (p) {
+      if (!isObj(p[0]) || (resetAt && p[1] < resetAt)) return;
+      Object.keys(p[0]).forEach(function (d) {
+        var x = p[0][d]; if (!isObj(x)) return;
+        var have = days[d] || (days[d] = { n: 0, c: 0 });
+        have.n = Math.max(have.n, +x.n || 0); have.c = Math.max(have.c, +x.c || 0);
+      });
+    });
+    var before = setKey();
+    if ((+r.setAt || 0) > meta.setAt) {
+      S.lim = fixLim(r.lim, r.nTop);
+      if (okSubj(r.subj)) S.subj = r.subj;
+      if (okDiff(r.diff)) S.diff = r.diff;
+      if (typeof r.stoffOpen === 'boolean') S.stoffOpen = r.stoffOpen;
+      meta.setAt = +r.setAt;
+    }
+    if (rAt > meta.at && isObj(r.recent)) S.recent = { tap: r.recent.tap || [], write: r.recent.write || [] };
+    S.stats = stats; S.days = days;
+    meta.resetAt = resetAt; meta.at = Math.max(meta.at, rAt);
+    lastSet = setKey();
+    saveLocal();
+    return before !== lastSet;
+  }
+
+  // ---------- Konto-Speicher ----------
+  var cloud = { ref: null, state: 'local', busy: false, dirty: false, timer: 0, fails: 0 };
+  function cloudQueue(delay) {
+    if (!cloud.ref) { cloud.dirty = true; return; }
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(cloudFlush, delay == null ? 1500 : delay);
+  }
+  function cloudFlush() {
+    clearTimeout(cloud.timer); cloud.timer = 0;
+    if (!cloud.ref) return;
+    if (cloud.busy) { cloud.dirty = true; return; }
+    cloud.busy = true; cloud.dirty = false;
+    cloud.ref.set(JSON.parse(JSON.stringify(snapshot()))).then(function () {
+      cloud.fails = 0; setCloudState('ok');
+    }, function (e) {
+      var code = e && e.code;
+      if (code === 'unavailable' || code === 'resource_exhausted') { cloud.fails++; cloud.dirty = true; }
+      else { cloud.ref = null; setCloudState('off'); }
+    }).then(function () {
+      cloud.busy = false;
+      if (cloud.dirty && cloud.ref) cloudQueue(Math.min(60000, 1500 * Math.pow(2, cloud.fails)));
+    });
+  }
+  function setCloudState(s) {
+    if (cloud.state === s) return;
+    cloud.state = s;
+    var n = $('sync-note'); if (n) n.textContent = syncText();
+  }
+  function syncText() {
+    if (cloud.state === 'ok') return 'Dein Fortschritt ist in deinem Claude-Konto gespeichert und bleibt auf jedem Gerät erhalten, auf dem du angemeldet bist.';
+    if (cloud.state === 'wait') return 'Fortschritt wird mit deinem Claude-Konto abgeglichen …';
+    if (cloud.state === 'off') return 'Das Konto lässt gerade kein Speichern zu. Dein Fortschritt liegt nur in diesem Browser.';
+    return 'Dein Fortschritt liegt nur in diesem Browser. Öffne die App über den claude.ai-Link und angemeldet, dann bleibt er in deinem Konto.';
+  }
+  function cloudStart() {
+    var c = window.claude;
+    if (!c || typeof c.use !== 'function') return;
+    cloud.dirty = false; // das Ziehen der ersten Frage beim Start ist keine Änderung
+    setCloudState('wait');
+    Promise.all([c.use('user'), c.use('db')]).then(function (r) {
+      var user = r[0], db = r[1];
+      if (!user || !db) return null;
+      return user.id().then(function (id) {
+        if (!id) return null;
+        var ref = db.doc('data/users/' + id + '/quiz');
+        function load(retry) {
+          return ref.get().catch(function (e) {
+            if (retry && e && e.code === 'unavailable') {
+              return new Promise(function (res) { setTimeout(res, 800 + Math.random() * 1200); }).then(function () { return load(false); });
+            }
+            throw e;
+          });
+        }
+        return load(true).then(function (snap) { return { ref: ref, snap: snap }; });
+      });
+    }).then(function (x) {
+      if (!x) { setCloudState('local'); return; }
+      var changed = false, push = true;
+      if (x.snap.exists) {
+        var remote = JSON.parse(JSON.stringify(x.snap.data() || {}));
+        changed = mergeRemote(remote);
+        push = JSON.stringify([S.stats, S.days, meta.setAt, meta.resetAt]) !==
+          JSON.stringify([remote.stats || {}, remote.days || {}, +remote.setAt || 0, +remote.resetAt || 0]);
+      } else {
+        push = meta.at > 0 || Object.keys(S.stats).length > 0;
+      }
+      cloud.ref = x.ref;
+      setCloudState('ok');
+      if (push || cloud.dirty) cloudFlush();
+      afterRemote(changed);
+    }).catch(function () { setCloudState('off'); });
+  }
+  function afterRemote(settingsChanged) {
+    renderToday();
+    if (settingsChanged) { refreshAfterFilter(); route(); return; }
+    renderStoff();
+    if (S.tab === 'fortschritt') renderStats();
+    else if (S.review) renderPick();
+  }
+  function flushNow() { if (cloud.ref && (cloud.timer || cloud.dirty)) cloudFlush(); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushNow(); });
+  window.addEventListener('pagehide', flushNow);
   var h = location.hash.replace('#', '');
   if (h === 'unterwegs' || h === 'schreiben' || h === 'fortschritt') S.tab = h;
 
@@ -4867,13 +5768,14 @@ QUIZ.add('la', [
     mapsto: '↦', iff: '⟺', implies: '⟹', Longrightarrow: '⟹', lVert: '‖', rVert: '‖', bigcup: '⋃', bigcap: '⋂', leq: '≤', geq: '≥', neq: '≠',
     rightarrow: '→', leftrightarrow: '↔', subsetneq: '⊊', dots: '…', big: '', Big: '', bigl: '', bigr: '', left: '', right: ''
   };
-  var FUNCS = /^(log|ln|gcd|lcm|deg|cos|sin|max|min|dim|ker|bmod|ord|arccos|rank)$/;
+  var FUNCS = /^(log|ln|gcd|lcm|deg|cos|sin|max|min|dim|ker|bmod|ord|arccos|rank|det|sgn|span)$/;
   var CAL = { A: '𝒜', B: 'ℬ', C: '𝒞', D: '𝒟', E: 'ℰ', F: 'ℱ', G: '𝒢', H: 'ℋ', I: 'ℐ', L: 'ℒ', M: 'ℳ', N: '𝒩', O: '𝒪', P: '𝒫', R: 'ℛ', S: '𝒮', T: '𝒯', U: '𝒰', V: '𝒱', W: '𝒲' };
   function mathHtml(s) {
     s = s.replace(/\\not\s*\\equiv/g, '≢').replace(/\\not\s*\\mid/g, '∤').replace(/\\not\s*\\in/g, '∉');
     var i = 0, out = '';
     function grp() {
       while (s[i] === ' ') i++;
+      if (s[i] === '\\') { var mm = /^\\([a-zA-Z]+|.)/.exec(s.slice(i)); if (mm) { i += mm[0].length; return mm[0]; } }
       if (s[i] !== '{') { var c = s[i] || ''; i++; return c; }
       var d = 0, st = i + 1;
       for (; i < s.length; i++) {
@@ -4926,7 +5828,7 @@ QUIZ.add('la', [
         out += c === '_' ? '<sub>' + mathHtml(g) + '</sub>' : '<sup>' + mathHtml(g) + '</sup>';
         continue;
       }
-      out += esc(c); i++;
+      out += c === '-' ? '−' : c === "'" ? '′' : esc(c); i++;
     }
     return out;
   }
@@ -5325,14 +6227,14 @@ QUIZ.add('la', [
     });
     html += '<section class="group"><div class="about"><div><b>So funktioniert es.</b> Unterwegs gibt es kurze Tippfragen: eine Antwort, mehrere Antworten oder „wahr/falsch“ pro Zeile. Im Schreib-Modus rechnest oder beweist du auf Papier, tippst das Ergebnis zur Kontrolle ein und vergleichst mit der Musterlösung.</div>' +
       '<div>Jede Runde mischt etwa ¼ leichte, ½ mittlere und ¼ schwere Fragen. Neue und zuletzt falsche Fragen kommen zuerst.</div>' +
-      '<div>Dein Fortschritt bleibt nur in diesem Browser auf diesem Gerät gespeichert.</div></div>' +
+      '<div id="sync-note">' + esc(syncText()) + '</div></div>' +
       (confirmReset ? '<div class="confirm"><span>Gesamten Fortschritt löschen?</span><button class="btn btn-danger" id="reset-yes">Löschen</button><button class="btn btn-plain" id="reset-no">Abbrechen</button></div>'
         : '<div class="confirm"><button class="btn btn-plain" id="reset" style="color:var(--no)">Fortschritt löschen</button></div>') + '</section>';
     main.innerHTML = html;
     $('review').onclick = function () { S.review = true; S.tab = 'unterwegs'; save(); refreshAfterFilter(); route(); };
     if ($('reset')) $('reset').onclick = function () { confirmReset = true; renderStats(); focusSel('#reset-yes'); };
     if ($('reset-no')) $('reset-no').onclick = function () { confirmReset = false; renderStats(); };
-    if ($('reset-yes')) $('reset-yes').onclick = function () { S.stats = {}; S.days = {}; S.recent = { tap: [], write: [] }; confirmReset = false; save(); renderToday(); renderStats(); };
+    if ($('reset-yes')) $('reset-yes').onclick = function () { S.stats = {}; S.days = {}; S.recent = { tap: [], write: [] }; meta.resetAt = Date.now(); confirmReset = false; save(); renderToday(); renderStats(); };
   }
 
   // ---------- Navigation ----------
@@ -5376,6 +6278,7 @@ QUIZ.add('la', [
   nextQ('tap'); nextQ('write');
   renderToday();
   route();
+  cloudStart();
 })();
 
 </script>

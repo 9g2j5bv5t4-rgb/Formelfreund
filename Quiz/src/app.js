@@ -8,26 +8,196 @@
   function subj(f) { for (var i = 0; i < SUBJ.length; i++) if (SUBJ[i].id === f) return SUBJ[i]; }
 
   // ---------- Speicher ----------
+  // Zwei Ebenen: localStorage als schneller Zwischenspeicher und, wenn die
+  // Seite in claude.ai angemeldet geöffnet wird, das eigene Konto (db,
+  // privater Bereich data/users/<id>). Handys löschen localStorage oft,
+  // das Konto bleibt.
   var KEY = 'basisjahr-quiz-v1';
   var S = {
     tab: 'unterwegs', subj: 'all', diff: 'mix', lim: {}, stoffOpen: true,
     stats: {}, days: {}, recent: { tap: [], write: [] }, review: false
   };
+  // at: letzte Änderung, setAt: letzte Änderung der Einstellungen, resetAt: letztes Löschen
+  var meta = { at: 0, setAt: 0, resetAt: 0 };
   SID.forEach(function (f) { S.lim[f] = TOP[f].length - 1; });
+  function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+  function fixLim(lim, nTop) {
+    // Stand vor dem Update vom 29.11.2026 (ohne gespeicherte Themenanzahl)
+    var oldCount = isObj(nTop) ? nTop : { dm: 17, la: 17, ad: 15, ep: 9 };
+    var out = {};
+    SID.forEach(function (f) {
+      var v = isObj(lim) ? lim[f] : undefined, last = TOP[f].length - 1;
+      if (typeof v !== 'number' || v < 0 || v > last || v !== Math.floor(v)) out[f] = last;
+      // Regler am alten Ende: auf das neue Ende mitnehmen
+      else if (oldCount[f] && v === oldCount[f] - 1) out[f] = last;
+      else out[f] = v;
+    });
+    return out;
+  }
+  function okSubj(v) { return v === 'all' || SID.indexOf(v) >= 0; }
+  function okDiff(v) { return v === 'mix' || v === 1 || v === 2 || v === 3; }
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) {
       var saved = JSON.parse(raw);
-      for (var k in saved) if (Object.prototype.hasOwnProperty.call(S, k)) S[k] = saved[k];
-      SID.forEach(function (f) {
-        if (typeof S.lim[f] !== 'number' || S.lim[f] < 0 || S.lim[f] > TOP[f].length - 1) S.lim[f] = TOP[f].length - 1;
-      });
-      S.review = false;
+      if (isObj(saved.stats)) S.stats = saved.stats;
+      if (isObj(saved.days)) S.days = saved.days;
+      if (isObj(saved.recent)) S.recent = { tap: saved.recent.tap || [], write: saved.recent.write || [] };
+      if (okSubj(saved.subj)) S.subj = saved.subj;
+      if (okDiff(saved.diff)) S.diff = saved.diff;
+      if (typeof saved.stoffOpen === 'boolean') S.stoffOpen = saved.stoffOpen;
+      if (typeof saved.tab === 'string') S.tab = saved.tab;
+      S.lim = fixLim(saved.lim, saved.nTop);
+      meta.at = +saved.at || 1; meta.setAt = +saved.setAt || 1; meta.resetAt = +saved.resetAt || 0;
     }
   } catch (e) { /* ohne Speicher weiter */ }
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignorieren */ }
+  function setKey() { return JSON.stringify([S.lim, S.subj, S.diff, S.stoffOpen]); }
+  var lastSet = setKey();
+  function snapshot() {
+    var nTop = {}; SID.forEach(function (f) { nTop[f] = TOP[f].length; });
+    return {
+      v: 2, tab: S.tab, subj: S.subj, diff: S.diff, lim: S.lim, stoffOpen: S.stoffOpen,
+      stats: S.stats, days: S.days, recent: S.recent, nTop: nTop,
+      at: meta.at, setAt: meta.setAt, resetAt: meta.resetAt
+    };
   }
+  function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) { /* ignorieren */ } }
+  function save() {
+    var now = Date.now();
+    meta.at = Math.max(now, meta.at + 1);
+    var k = setKey(); if (k !== lastSet) { lastSet = k; meta.setAt = meta.at; }
+    saveLocal();
+    cloudQueue();
+  }
+
+  // Zusammenführen mit dem Stand aus dem Konto. Pro Frage gewinnt die zuletzt
+  // beantwortete Version, pro Tag die grössere Zahl, bei den Einstellungen
+  // die zuletzt geänderte Seite. Was vor einem "Fortschritt löschen" lag, fällt weg.
+  function mergeRemote(r) {
+    var resetAt = Math.max(meta.resetAt, +r.resetAt || 0);
+    var rAt = +r.at || 0;
+    var stats = {};
+    function take(src) {
+      if (!isObj(src)) return;
+      Object.keys(src).forEach(function (id) {
+        var st = src[id];
+        if (!isObj(st) || !BY_ID[id]) return;
+        var t = +st.t || 0;
+        if (resetAt && t < resetAt) return;
+        var have = stats[id];
+        if (!have || t > (+have.t || 0) || (t === (+have.t || 0) && (+st.n || 0) > (+have.n || 0))) {
+          stats[id] = { n: +st.n || 0, c: +st.c || 0, ok: !!st.ok, t: t };
+        }
+      });
+    }
+    take(S.stats); take(r.stats);
+    var days = {};
+    [[S.days, meta.at], [r.days, rAt]].forEach(function (p) {
+      if (!isObj(p[0]) || (resetAt && p[1] < resetAt)) return;
+      Object.keys(p[0]).forEach(function (d) {
+        var x = p[0][d]; if (!isObj(x)) return;
+        var have = days[d] || (days[d] = { n: 0, c: 0 });
+        have.n = Math.max(have.n, +x.n || 0); have.c = Math.max(have.c, +x.c || 0);
+      });
+    });
+    var before = setKey();
+    if ((+r.setAt || 0) > meta.setAt) {
+      S.lim = fixLim(r.lim, r.nTop);
+      if (okSubj(r.subj)) S.subj = r.subj;
+      if (okDiff(r.diff)) S.diff = r.diff;
+      if (typeof r.stoffOpen === 'boolean') S.stoffOpen = r.stoffOpen;
+      meta.setAt = +r.setAt;
+    }
+    if (rAt > meta.at && isObj(r.recent)) S.recent = { tap: r.recent.tap || [], write: r.recent.write || [] };
+    S.stats = stats; S.days = days;
+    meta.resetAt = resetAt; meta.at = Math.max(meta.at, rAt);
+    lastSet = setKey();
+    saveLocal();
+    return before !== lastSet;
+  }
+
+  // ---------- Konto-Speicher ----------
+  var cloud = { ref: null, state: 'local', busy: false, dirty: false, timer: 0, fails: 0 };
+  function cloudQueue(delay) {
+    if (!cloud.ref) { cloud.dirty = true; return; }
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(cloudFlush, delay == null ? 1500 : delay);
+  }
+  function cloudFlush() {
+    clearTimeout(cloud.timer); cloud.timer = 0;
+    if (!cloud.ref) return;
+    if (cloud.busy) { cloud.dirty = true; return; }
+    cloud.busy = true; cloud.dirty = false;
+    cloud.ref.set(JSON.parse(JSON.stringify(snapshot()))).then(function () {
+      cloud.fails = 0; setCloudState('ok');
+    }, function (e) {
+      var code = e && e.code;
+      if (code === 'unavailable' || code === 'resource_exhausted') { cloud.fails++; cloud.dirty = true; }
+      else { cloud.ref = null; setCloudState('off'); }
+    }).then(function () {
+      cloud.busy = false;
+      if (cloud.dirty && cloud.ref) cloudQueue(Math.min(60000, 1500 * Math.pow(2, cloud.fails)));
+    });
+  }
+  function setCloudState(s) {
+    if (cloud.state === s) return;
+    cloud.state = s;
+    var n = $('sync-note'); if (n) n.textContent = syncText();
+  }
+  function syncText() {
+    if (cloud.state === 'ok') return 'Dein Fortschritt ist in deinem Claude-Konto gespeichert und bleibt auf jedem Gerät erhalten, auf dem du angemeldet bist.';
+    if (cloud.state === 'wait') return 'Fortschritt wird mit deinem Claude-Konto abgeglichen …';
+    if (cloud.state === 'off') return 'Das Konto lässt gerade kein Speichern zu. Dein Fortschritt liegt nur in diesem Browser.';
+    return 'Dein Fortschritt liegt nur in diesem Browser. Öffne die App über den claude.ai-Link und angemeldet, dann bleibt er in deinem Konto.';
+  }
+  function cloudStart() {
+    var c = window.claude;
+    if (!c || typeof c.use !== 'function') return;
+    cloud.dirty = false; // das Ziehen der ersten Frage beim Start ist keine Änderung
+    setCloudState('wait');
+    Promise.all([c.use('user'), c.use('db')]).then(function (r) {
+      var user = r[0], db = r[1];
+      if (!user || !db) return null;
+      return user.id().then(function (id) {
+        if (!id) return null;
+        var ref = db.doc('data/users/' + id + '/quiz');
+        function load(retry) {
+          return ref.get().catch(function (e) {
+            if (retry && e && e.code === 'unavailable') {
+              return new Promise(function (res) { setTimeout(res, 800 + Math.random() * 1200); }).then(function () { return load(false); });
+            }
+            throw e;
+          });
+        }
+        return load(true).then(function (snap) { return { ref: ref, snap: snap }; });
+      });
+    }).then(function (x) {
+      if (!x) { setCloudState('local'); return; }
+      var changed = false, push = true;
+      if (x.snap.exists) {
+        var remote = JSON.parse(JSON.stringify(x.snap.data() || {}));
+        changed = mergeRemote(remote);
+        push = JSON.stringify([S.stats, S.days, meta.setAt, meta.resetAt]) !==
+          JSON.stringify([remote.stats || {}, remote.days || {}, +remote.setAt || 0, +remote.resetAt || 0]);
+      } else {
+        push = meta.at > 0 || Object.keys(S.stats).length > 0;
+      }
+      cloud.ref = x.ref;
+      setCloudState('ok');
+      if (push || cloud.dirty) cloudFlush();
+      afterRemote(changed);
+    }).catch(function () { setCloudState('off'); });
+  }
+  function afterRemote(settingsChanged) {
+    renderToday();
+    if (settingsChanged) { refreshAfterFilter(); route(); return; }
+    renderStoff();
+    if (S.tab === 'fortschritt') renderStats();
+    else if (S.review) renderPick();
+  }
+  function flushNow() { if (cloud.ref && (cloud.timer || cloud.dirty)) cloudFlush(); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushNow(); });
+  window.addEventListener('pagehide', flushNow);
   var h = location.hash.replace('#', '');
   if (h === 'unterwegs' || h === 'schreiben' || h === 'fortschritt') S.tab = h;
 
@@ -50,13 +220,14 @@
     mapsto: '↦', iff: '⟺', implies: '⟹', Longrightarrow: '⟹', lVert: '‖', rVert: '‖', bigcup: '⋃', bigcap: '⋂', leq: '≤', geq: '≥', neq: '≠',
     rightarrow: '→', leftrightarrow: '↔', subsetneq: '⊊', dots: '…', big: '', Big: '', bigl: '', bigr: '', left: '', right: ''
   };
-  var FUNCS = /^(log|ln|gcd|lcm|deg|cos|sin|max|min|dim|ker|bmod|ord|arccos|rank)$/;
+  var FUNCS = /^(log|ln|gcd|lcm|deg|cos|sin|max|min|dim|ker|bmod|ord|arccos|rank|det|sgn|span)$/;
   var CAL = { A: '𝒜', B: 'ℬ', C: '𝒞', D: '𝒟', E: 'ℰ', F: 'ℱ', G: '𝒢', H: 'ℋ', I: 'ℐ', L: 'ℒ', M: 'ℳ', N: '𝒩', O: '𝒪', P: '𝒫', R: 'ℛ', S: '𝒮', T: '𝒯', U: '𝒰', V: '𝒱', W: '𝒲' };
   function mathHtml(s) {
     s = s.replace(/\\not\s*\\equiv/g, '≢').replace(/\\not\s*\\mid/g, '∤').replace(/\\not\s*\\in/g, '∉');
     var i = 0, out = '';
     function grp() {
       while (s[i] === ' ') i++;
+      if (s[i] === '\\') { var mm = /^\\([a-zA-Z]+|.)/.exec(s.slice(i)); if (mm) { i += mm[0].length; return mm[0]; } }
       if (s[i] !== '{') { var c = s[i] || ''; i++; return c; }
       var d = 0, st = i + 1;
       for (; i < s.length; i++) {
@@ -109,7 +280,7 @@
         out += c === '_' ? '<sub>' + mathHtml(g) + '</sub>' : '<sup>' + mathHtml(g) + '</sup>';
         continue;
       }
-      out += esc(c); i++;
+      out += c === '-' ? '−' : c === "'" ? '′' : esc(c); i++;
     }
     return out;
   }
@@ -508,14 +679,14 @@
     });
     html += '<section class="group"><div class="about"><div><b>So funktioniert es.</b> Unterwegs gibt es kurze Tippfragen: eine Antwort, mehrere Antworten oder „wahr/falsch“ pro Zeile. Im Schreib-Modus rechnest oder beweist du auf Papier, tippst das Ergebnis zur Kontrolle ein und vergleichst mit der Musterlösung.</div>' +
       '<div>Jede Runde mischt etwa ¼ leichte, ½ mittlere und ¼ schwere Fragen. Neue und zuletzt falsche Fragen kommen zuerst.</div>' +
-      '<div>Dein Fortschritt bleibt nur in diesem Browser auf diesem Gerät gespeichert.</div></div>' +
+      '<div id="sync-note">' + esc(syncText()) + '</div></div>' +
       (confirmReset ? '<div class="confirm"><span>Gesamten Fortschritt löschen?</span><button class="btn btn-danger" id="reset-yes">Löschen</button><button class="btn btn-plain" id="reset-no">Abbrechen</button></div>'
         : '<div class="confirm"><button class="btn btn-plain" id="reset" style="color:var(--no)">Fortschritt löschen</button></div>') + '</section>';
     main.innerHTML = html;
     $('review').onclick = function () { S.review = true; S.tab = 'unterwegs'; save(); refreshAfterFilter(); route(); };
     if ($('reset')) $('reset').onclick = function () { confirmReset = true; renderStats(); focusSel('#reset-yes'); };
     if ($('reset-no')) $('reset-no').onclick = function () { confirmReset = false; renderStats(); };
-    if ($('reset-yes')) $('reset-yes').onclick = function () { S.stats = {}; S.days = {}; S.recent = { tap: [], write: [] }; confirmReset = false; save(); renderToday(); renderStats(); };
+    if ($('reset-yes')) $('reset-yes').onclick = function () { S.stats = {}; S.days = {}; S.recent = { tap: [], write: [] }; meta.resetAt = Date.now(); confirmReset = false; save(); renderToday(); renderStats(); };
   }
 
   // ---------- Navigation ----------
@@ -559,4 +730,5 @@
   nextQ('tap'); nextQ('write');
   renderToday();
   route();
+  cloudStart();
 })();

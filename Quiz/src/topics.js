@@ -26,7 +26,10 @@ var QUIZ = (function () {
       { id: 'dm14', nr: '5.3', name: 'Struktur von Gruppen' },
       { id: 'dm15', nr: '5.4', name: 'RSA' },
       { id: 'dm16', nr: '5.5', name: 'Ringe und Körper' },
-      { id: 'dm17', nr: '5.6', name: 'Polynome über Körpern' }
+      { id: 'dm17', nr: '5.6', name: 'Polynome über Körpern' },
+      { id: 'dm18', nr: '5.7', name: 'Polynome als Funktionen' },
+      { id: 'dm19', nr: '5.8', name: 'Endliche Körper' },
+      { id: 'dm20', nr: '5.9', name: 'Fehlerkorrigierende Codes' }
     ],
     la: [
       { id: 'la1', nr: '1.1', name: 'Vektoren und Linearkombinationen' },
@@ -45,7 +48,10 @@ var QUIZ = (function () {
       { id: 'la14', nr: 'II 5.2', name: 'Projektionen' },
       { id: 'la15', nr: 'II 6.1', name: 'Kleinste Quadrate' },
       { id: 'la16', nr: 'II 6.2', name: 'Lösungsmengen, Zertifikate' },
-      { id: 'la17', nr: 'II 6.3', name: 'Pseudoinverse' }
+      { id: 'la17', nr: 'II 6.3', name: 'Pseudoinverse' },
+      { id: 'la18', nr: 'II 6.4', name: 'Orthonormalbasen, Gram-Schmidt' },
+      { id: 'la19', nr: 'II 7.1–7.2', name: 'Determinante, Permutationen' },
+      { id: 'la20', nr: 'II 7.3–7.4', name: 'Kofaktoren, Cramer' }
     ],
     ad: [
       { id: 'ad1', nr: '1.1–1.3', name: 'Pasture Break, Induktion, Starsuche' },
@@ -62,7 +68,9 @@ var QUIZ = (function () {
       { id: 'ad12', nr: '8', name: 'P vs. NP, LAT, Matrixketten' },
       { id: 'ad13', nr: '9', name: 'Graphen, Eulerzyklen' },
       { id: 'ad14', nr: '10', name: 'Topo-Sort, DFS, BFS' },
-      { id: 'ad15', nr: '11', name: 'Dijkstra, Bellman-Ford' }
+      { id: 'ad15', nr: '11', name: 'Dijkstra, Bellman-Ford' },
+      { id: 'ad16', nr: '12.1–12.5', name: 'Spannbäume: Prim, Kruskal' },
+      { id: 'ad17', nr: '12.6–12.8', name: 'Union-Find, amortisiert' }
     ],
     ep: [
       { id: 'ep1', nr: '1', name: 'EBNF' },
