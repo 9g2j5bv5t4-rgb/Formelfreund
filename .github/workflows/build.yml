@@ -7,7 +7,11 @@ name: Build
 
 on:
   push:
+    paths-ignore:
+      - "PruefungsCockpit/**"
   pull_request:
+    paths-ignore:
+      - "PruefungsCockpit/**"
   workflow_dispatch:
 
 # Nur ein Lauf pro Branch gleichzeitig; ein neuer Push bricht den alten ab.
