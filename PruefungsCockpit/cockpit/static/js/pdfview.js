@@ -1,12 +1,13 @@
 // File viewer: PDF.js for PDFs (lazy page rendering), plain text, images.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { html, Icon } from './ui.js';
+import { fileURL } from './store.js';
 
 let pdfjsPromise = null;
 function pdfjs() {
   if (!pdfjsPromise) {
-    pdfjsPromise = import('/static/vendor/pdf.min.mjs').then((m) => {
-      m.GlobalWorkerOptions.workerSrc = '/static/vendor/pdf.worker.min.mjs';
+    pdfjsPromise = import(new URL('../vendor/pdf.min.mjs', import.meta.url).href).then((m) => {
+      m.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
       return m;
     });
   }
@@ -81,7 +82,7 @@ function TextFile({ url }) {
 
 export function FileView({ file, dark, zoom = 1 }) {
   if (!file) return null;
-  const url = `/api/files/${file.id}/raw`;
+  const url = fileURL(file.id);
   if (file.cloud_only) {
     return html`<div class="empty"><b>Noch in iCloud</b>Die Datei ist noch nicht auf den Mac geladen. Das Cockpit hat den Download angestoßen; danach neu indexieren.</div>`;
   }

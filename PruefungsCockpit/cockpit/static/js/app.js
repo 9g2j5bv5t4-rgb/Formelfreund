@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { html, Icon, Toasts } from './ui.js';
 import { useOp } from './api.js';
-import { AppCtx, Link } from './store.js';
+import { AppCtx, Link, currentLoc } from './store.js';
 import { Dashboard } from './views/dashboard.js';
 import { Planner } from './views/planner.js';
 import { Library } from './views/library.js';
@@ -17,9 +17,9 @@ const NAV = [
 ];
 
 function useRoute() {
-  const [loc, setLoc] = useState(location.pathname + location.search);
+  const [loc, setLoc] = useState(currentLoc());
   useEffect(() => {
-    const f = () => { setLoc(location.pathname + location.search); document.querySelector('.main')?.scrollTo(0, 0); };
+    const f = () => { setLoc(currentLoc()); document.querySelector('.main')?.scrollTo(0, 0); };
     addEventListener('popstate', f);
     return () => removeEventListener('popstate', f);
   }, []);

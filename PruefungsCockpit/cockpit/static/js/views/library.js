@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { html, Icon, Modal } from '../ui.js';
 import { useOp, act, api, bump } from '../api.js';
-import { useApp, courseOf, navigate } from '../store.js';
+import { useApp, courseOf, navigate, fileURL } from '../store.js';
 import { FileView } from '../pdfview.js';
 
 const KIND_ORDER = ['script', 'slides', 'notes', 'exercise', 'own_solution', 'solution', 'feedback', 'tutorial', 'exam',
@@ -96,6 +96,7 @@ function UploadModal({ course, onClose }) {
   const [busy, setBusy] = useState(false);
   const send = async () => {
     setBusy(true);
+    if (window.COCKPIT_DEMO) { window.__toast?.('In der Demo können keine Dateien hochgeladen werden.', null, true); setBusy(false); return; }
     try {
       for (const file of files) {
         const fd = new FormData();
@@ -140,13 +141,13 @@ function Viewer({ id }) {
   const { courses, kinds } = useApp();
   const { data: f, error } = useOp('library.get_file', { id });
   const [split, setSplit] = useState(true);
-  const [dark, setDark] = useState(localStorage.getItem('darkpages') === '1');
+  const [dark, setDark] = useState(() => { try { return localStorage.getItem('darkpages') === '1'; } catch { return false; } });
   const [zoom, setZoom] = useState(1);
   const [answerId, setAnswerId] = useState(null);
   const [revealed, setRevealed] = useState({});
   const [dialog, setDialog] = useState(null);
   useEffect(() => { setAnswerId(null); setRevealed({}); }, [id]);
-  useEffect(() => localStorage.setItem('darkpages', dark ? '1' : '0'), [dark]);
+  useEffect(() => { try { localStorage.setItem('darkpages', dark ? '1' : '0'); } catch { /* storage unavailable */ } }, [dark]);
   if (error) return html`<div class="card viewer"><div class="empty"><b>Datei nicht gefunden</b>${error}</div></div>`;
   if (!f) return html`<div class="card viewer"></div>`;
 
@@ -183,7 +184,7 @@ function Viewer({ id }) {
         ${answers.length > 0 && html`<button class="btn sm icon ghost" aria-label="Geteilte Ansicht" aria-pressed=${split} title="Aufgabe | Lösung" onClick=${() => setSplit(!split)}><${Icon} name="split" /></button>`}
         <button class="btn sm icon ghost" aria-label="Lösung verknüpfen" title="Lösung verknüpfen" onClick=${() => setDialog('link')}><${Icon} name="link" /></button>
         <button class="btn sm icon ghost" aria-label="Metadaten bearbeiten" title="Metadaten" onClick=${() => setDialog('meta')}><${Icon} name="edit" /></button>
-        <a class="btn sm icon ghost" aria-label="In neuem Tab öffnen" title="In neuem Tab öffnen" href=${`/api/files/${f.id}/raw`} target="_blank" rel="noopener"><${Icon} name="open" /></a>
+        <a class="btn sm icon ghost" aria-label="In neuem Tab öffnen" title="In neuem Tab öffnen" href=${fileURL(f.id)} target="_blank" rel="noopener"><${Icon} name="open" /></a>
       </div>
     </div>
     <div class="split ${showSplit ? '' : 'single'}">
